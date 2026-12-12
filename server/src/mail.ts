@@ -3,7 +3,9 @@ import { config } from './config.js';
 export type Mail = { to: string; subject: string; text: string };
 export const devOutbox: Mail[] = [];
 export async function sendMail(m: Mail) {
-  if (config.mailMode() === 'dev') { devOutbox.push(m); return; }
+  const mode = config.mailMode();
+  if (mode === 'dev') { devOutbox.push(m); return; }
+  if (mode === 'console') { devOutbox.push(m); console.log(`[MEJL till ${m.to}] ${m.subject}\n${m.text}`); return; }
   const r = await fetch(`https://api.scaleway.com/transactional-email/v1alpha1/regions/fr-par/emails`, {
     method: 'POST',
     headers: { 'X-Auth-Token': process.env.SCW_SECRET_KEY ?? '', 'content-type': 'application/json' },

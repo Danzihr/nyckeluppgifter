@@ -10,6 +10,11 @@ export const config = {
   // 32 byte, base64. Krypterar tvåfaktornycklar och underskrifter i databasen.
   dataKey: () => Buffer.from(need('DATA_KEY'), 'base64'),
   publicUrl: () => process.env.PUBLIC_URL ?? 'http://localhost:3000',
-  mailMode: () => (process.env.MAIL_MODE ?? 'dev') as 'dev' | 'scaleway',
+  mailMode: () => {
+    const m = (process.env.MAIL_MODE ?? 'dev') as 'dev' | 'console' | 'scaleway';
+    // Att skriva ut mejl i loggen är bara tillåtet på den egna datorn, aldrig i drift.
+    if (process.env.NODE_ENV === 'production' && m !== 'scaleway') throw new Error('MAIL_MODE måste vara scaleway i drift');
+    return m;
+  },
   pilotGatePassword: () => process.env.PILOT_GATE_PASSWORD ?? '',
 };

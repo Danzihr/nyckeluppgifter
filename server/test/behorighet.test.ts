@@ -354,3 +354,18 @@ describe('Ägaren', () => {
     await expect(sqlAs(u.owner.id, 'select * from sessions')).rejects.toThrow();
   });
 });
+
+describe('Texter och regler i koden', () => {
+  it('en tappad nyckel kallas aldrig spärrad i appen', async () => {
+    const { readFileSync } = await import('node:fs');
+    const ui = readFileSync(new URL('../../web/src/main.ts', import.meta.url), 'utf8');
+    expect(ui).not.toMatch(/spärrad|spärrat/i);
+    expect(ui).toMatch(/rapporterad borttappad/i);
+  });
+  it('databasen har inga kolumner för koder eller bilder av låsscheman', async () => {
+    const c = owner(); await c.connect();
+    const cols = (await c.query(`select table_name, column_name from information_schema.columns where table_schema = 'public'`)).rows;
+    await c.end();
+    expect(cols.filter((x: any) => /kod|code|bitting|delning|pinning|image|bild|photo/i.test(x.column_name) && !(x.table_name === 'login_codes' && x.column_name === 'code_hash'))).toEqual([]);
+  });
+});
