@@ -28,3 +28,8 @@ Alla tre rollerna och ägaren, hela flödet beställ → godkänn → klar → u
 - Backup och återställning (görs när servern finns).
 - Skärmläsare (VoiceOver/TalkBack) och mycket stor text.
 - Drift på internet, lösenordsskyddet för testadressen och HTTPS.
+
+## Tillägg 2026-12-12
+- **Gallring:** 8 nya automatiska tester, så nu finns 57 tester totalt och alla klarar sig. De visar att gammalt raderas och nytt finns kvar, att gallringen loggas utan namn och att ingen annan kan låtsas vara gallringen.
+- **Backup:** återställningstestet gav OK. En fel nyckel kan inte läsa backupen. Se docs/backup.md.
+- **Ägarkontot:** skriptet är testat. Lösenordet syns inte när man skriver, sparas bara som hash och kan inte användas om det är för kort. Samma e-postadress kan inte användas två gånger.
