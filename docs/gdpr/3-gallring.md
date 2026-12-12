@@ -11,7 +11,7 @@ Grundregel: ingenting sparas längre än det behövs. När tiden har gått ut ra
 | Misslyckade inloggningsförsök (IP som hash) | 1 dygn | Raderas |
 | Inloggning (session) | 1 dygn för administratörer och låssmeder, 90 dagar för boende | Raderas |
 | Vem som har en nyckel | Så länge nyckeln är utlämnad | Namnet tas bort 2 år efter att nyckeln har återlämnats eller låset har bytts |
-| Kvittens med underskrift | Så länge nyckeln är utlämnad | Raderas 2 år efter återlämning eller låsbyte |
+| Kvittens med underskrift | Minst 2 år, och så länge personen har en nyckel som fortfarande fungerar | Raderas |
 | Beställning | 2 år efter att den lämnats ut eller nekats | Namnen tas bort, statistiken finns kvar |
 | Rapporterad borttappad | Tills låset är bytt eller nyckeln är återfunnen | Namnet tas bort efter 2 år |
 | Konto för boende | Tills kunden tar bort personen | Kontot stängs direkt och raderas efter 30 dagar. Kvittenser följer raden ovan |
@@ -23,4 +23,6 @@ Grundregel: ingenting sparas längre än det behövs. När tiden har gått ut ra
 
 **Bokföring:** fakturor görs inte i appen utan i låssmedens eget affärssystem. Därför gäller bokföringslagens sju år inte uppgifterna i appen. Om appen senare tar fram fakturaunderlag ska den här tabellen ses över.
 
-**Att göra i koden:** appen raderar i dag bara gamla inloggningsförsök automatiskt. Den övriga gallringen ska byggas som ett schemalagt jobb, med tester, innan riktiga uppgifter läggs in. Säkerhetsloggen kan inte ändras, men gamla rader ska kunna raderas av gallringsjobbet och av ingenting annat.
+**I koden:** gallringen körs automatiskt en gång per dygn (`server/sql/003_gallring.sql`) och har egna tester (`server/test/gallring.test.ts`). Varje körning skrivs i säkerhetsloggen med antal, utan namn. Gallringen är det enda som får radera ur säkerhetsloggen, och bara rader som är äldre än 12 månader.
+
+**Inte byggt än:** att avsluta en hel kund (30 dagar för export, sedan radering), och att be Scaleway radera loggar.

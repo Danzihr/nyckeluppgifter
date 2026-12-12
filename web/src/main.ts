@@ -687,8 +687,8 @@ async function securityLogView() {
   const EV: Record<string, string> = { login_ok: 'Inloggning', login_failed: 'Misslyckad inloggning', login_locked: 'Inloggning pausad en stund', logout: 'Utloggning', totp_enabled: 'Tvåfaktor påslagen',
     code_sent: 'Kod skickad', role_granted: 'Behörighet given', role_revoked: 'Behörighet borttagen', account_created: 'Konto skapat', export: 'Export', order_approved: 'Godkänd beställning',
     order_denied: 'Nekad beställning', order_ready: 'Klar att hämta', handout: 'Utlämning', id_checked: 'Legitimation kontrollerad', lost_reported: 'Rapporterad borttappad',
-    lost_decided: 'Beslut om låsbyte', prices_changed: 'Priser ändrade', schema_changed: 'Låsschema ändrat', customer_created: 'Kund skapad', locksmith_created: 'Låssmed skapad' };
-  show(h`<h1>Säkerhetslogg</h1><div class="list">${l.map(x => h`<div class="item"><span class="grow"><b>${EV[x.event] ?? x.event}</b>${x.actor ?? 'Okänd'}${x.customer ? ' · ' + x.customer : ''}<br><span class="mut">${new Date(x.at).toLocaleString('sv-SE')}</span></span></div>`)}</div>`,
+    lost_decided: 'Beslut om låsbyte', prices_changed: 'Priser ändrade', schema_changed: 'Låsschema ändrat', customer_created: 'Kund skapad', locksmith_created: 'Låssmed skapad', gallring: 'Gallring av gamla uppgifter' };
+  show(h`<h1>Säkerhetslogg</h1><div class="list">${l.map(x => h`<div class="item"><span class="grow"><b>${EV[x.event] ?? x.event}</b>${x.actor ?? (x.event === 'gallring' ? 'Automatiskt' : 'Okänd')}${x.customer ? ' · ' + x.customer : ''}<br><span class="mut">${new Date(x.at).toLocaleString('sv-SE')}</span></span></div>`)}</div>`,
     { back: '/mer', nav: false, title: 'Säkerhetslogg' });
 }
 

@@ -39,16 +39,15 @@ Kunden registrerar nycklar, cylindrar och låsschema för hand. Den som beställ
 | Falsk trygghet om borttappade nycklar | Man tror att nyckeln slutat fungera | Texten säger alltid "rapporterad borttappad", aldrig "spärrad" | Låg |
 | Leverantörens personal eller support ser uppgifter | Intrång i privatlivet | Ägarkontot ser inte vem som har vilken nyckel; GleSYS supportåtkomst [väntar på svar] | Medel tills svaret har kommit |
 | Uppgifter lämnar EU | Utländsk myndighet kan få åtkomst | Bara EU-tjänster; aviseringar utan innehåll; appbutikerna får ingen data | Låg |
-| Uppgifter sparas för länge | Onödig risk vid läcka | Gallring. **Är inte byggd ännu** | Hög tills den är byggd |
+| Uppgifter sparas för länge | Onödig risk vid läcka | Automatisk gallring varje dygn, testad | Låg |
 | En äldre användare gör fel | Fel nyckel beställs, eller en uppgift lämnas ut fel | Enkel app; styrelsen godkänner allt | Låg |
 | Någon kommer åt en boendes e-post | Kan se den boendes nycklar och beställa | Beställningen kräver styrelsens godkännande; hämtaren måste legitimera sig | Låg |
 | Mejl till kundens egen låssmed (utan ansluten låssmed) | Namn och nyckel ligger i låssmedens inkorg | Bara det nödvändiga skickas; krypterat på vägen [kontrolleras] | Medel |
 
 ## 5. Slutsats (utkast)
 Efter åtgärderna bedöms risken som acceptabel, under förutsättning att
-1. gallringen har byggts;
-2. GleSYS svar har godkänts;
-3. backup och återställning har testats;
+1. GleSYS svar har godkänts;
+2. backup och återställning har testats;
 
 innan riktiga uppgifter läggs in. Om en hög risk kvarstår måste kunden samråda med IMY (artikel 36).
 

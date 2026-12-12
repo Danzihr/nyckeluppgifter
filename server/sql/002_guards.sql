@@ -4,6 +4,8 @@ declare
   admin boolean := app.is_admin(old.customer_id);
   ok boolean := false;
 begin
+  -- Gallringen (003_gallring.sql) får ta bort namn i gamla beställningar, inget annat.
+  if current_user = 'nu_owner' then if app.gallring_pagar() then return new; end if; end if;
   if new.customer_id <> old.customer_id or new.created_by <> old.created_by or new.orderer_name <> old.orderer_name
      or new.kind <> old.kind or new.number <> old.number or new.created_at <> old.created_at
      or new.unit is distinct from old.unit or new.lost_report_id is distinct from old.lost_report_id then
@@ -52,7 +54,13 @@ create trigger items_guard before insert on order_items for each row execute fun
 
 -- Säkerhetsloggen går inte att ändra eller radera.
 create or replace function app.log_immutable() returns trigger language plpgsql as $$
-begin raise exception 'Säkerhetsloggen kan inte ändras'; end $$;
+begin
+  -- Enda undantaget: gallringen raderar rader som är äldre än 12 månader.
+  if tg_op = 'DELETE' and current_user = 'nu_owner' and old.at < now() - interval '12 months' then
+    if app.gallring_pagar() then return old; end if;
+  end if;
+  raise exception 'Säkerhetsloggen kan inte ändras';
+end $$;
 create trigger log_no_update before update or delete on security_log for each row execute function app.log_immutable();
 
 grant execute on all functions in schema app to nu_app, nu_auth;

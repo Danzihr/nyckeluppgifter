@@ -31,3 +31,5 @@ export const asUser = <T>(uid: string, fn: (c: Db) => Promise<T>) => tx(pools().
 /** Bara inloggningen. Den här anslutningen kommer inte åt registret. */
 export const asAuth = <T>(fn: (c: Db) => Promise<T>) => tx(pools().authPool, null, fn);
 export async function closeDb() { await appPool?.end(); await authPool?.end(); appPool = authPool = null; }
+/** Utan inloggad användare. RLS visar då ingenting; används bara för att anropa fasta databasfunktioner som gallringen. */
+export const asSystem = <T>(fn: (c: Db) => Promise<T>) => tx(pools().appPool, null, fn);
