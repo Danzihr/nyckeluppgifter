@@ -17,7 +17,7 @@ write_files:
       # ---- RÖR INTE RESTEN ----
       DOMAIN=pilot.nyckeluppgifter.se
       MAIL_FROM=no-reply@nyckeluppgifter.se
-      REPO=git@github.com:danzihr/nyckeluppgifter.git
+      REPO=git@github.com:Danzihr/nyckeluppgifter.git
   - path: /root/steg1.sh
     permissions: '0700'
     content: |

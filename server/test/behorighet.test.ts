@@ -186,7 +186,8 @@ describe('Hela flödet: boende → styrelsen → låssmeden', () => {
     const log = await sqlAs(u.owner.id, `select event, actor_user_id, detail from security_log where target = $1 and event in ('id_checked','handout')`, [oid]);
     expect(log.map((l: any) => l.event).sort()).toEqual(['handout', 'id_checked']);
     expect(log.every((l: any) => l.actor_user_id === u.ls1.id)).toBe(true);
-    expect(JSON.stringify(log)).not.toMatch(/personnummer|\d{6,}/);
+    // Slumpade id:n (uuid) kan innehålla många siffror i rad, så de tas bort innan kontrollen.
+    expect(JSON.stringify(log).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "<id>")).not.toMatch(/personnummer|\d{6,}/);
   });
   it('efteråt ser låssmeden varken beställningen, kvittensen eller vem som har nyckeln', async () => {
     const r = await call('GET', '/api/ls/orders', u.ls1);
