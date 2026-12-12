@@ -1,0 +1,46 @@
+# Leverantörsjämförelse (utkast, 2026-12-12)
+
+Alla priser är exkl. moms och hämtade via webbsökning. Leverantörernas egna sidor gick inte att öppna direkt härifrån. **Priserna ska bekräftas skriftligt** med mejlet längre ner.
+
+## Kontrollerat per bolag
+
+| | Elastx | GleSYS | UpCloud |
+|---|---|---|---|
+| Bolag | Elastx AB, Stockholm | GleSYS AB, Falkenberg | UpCloud Oy, Helsingfors |
+| Ägare | Uppgift: investeraren Sobro. **Ej bekräftat.** | Cube Infrastructure Managers (fond i Luxemburg) sedan 2023 | Ej hittat. Underbiträden är enligt UpCloud bara egna helägda dotterbolag |
+| Datacenter | Sverige | Egna i Stockholm, Falkenberg och Finland | Stockholm finns (se-sto1) |
+| Hanterad PostgreSQL | Ja. Kryptering, 24/7-support ingår | Ja (PostgreSQL 18). Backup ingår. Ingen automatisk failover | Ja, i Stockholm |
+| Minsta databas | **2 025 kr/mån** (2 vCPU, 4 GB). Höjning med 10 % har aviserats | Pris ej hittat | 30 €/mån (1 nod), 100 €/mån (2 noder) |
+| Minsta server | Ej hittat | Ca 140 kr/mån (1 vCPU, 1 GB) | 3 €/mån (1 GB) |
+| Amerikanskt i kedjan? | Inget hittat | Inget hittat | Inget hittat |
+
+## Förslag
+- **Piloten med testdata:** en liten server hos GleSYS med databasen på samma server. Ca 150–250 kr/mån.
+- **Riktiga data:** GleSYS hanterad PostgreSQL + en server, om GleSYS svarar bra på mejlet. Enklast för en person: en leverantör, och GleSYS sköter databasens uppdateringar och backup. Elastx är ett säkrare men dyrare val (ca 2 000–2 300 kr/mån bara för databasen + server).
+- **Vad du underhåller själv:** med egen server behöver servern säkerhetsuppdateringar (sker automatiskt) och någon som ser till att backupen fungerar. Med hanterad databas sköter leverantören databasen.
+
+## E-post och SMS
+- **E-post: Scaleway Transactional Email.** Franskt bolag (Iliadkoncernen). Enligt Scaleway lagras allt i Paris, och inget kopieras utanför EU. Inga underbiträden för mejlens innehåll. Ca 0,25 € per 1 000 mejl. Piloten kostar i praktiken nästan ingenting.
+- **SMS:** behövs inte i piloten. Senare: 46elks (svensk teleoperatör).
+
+## Mejl till leverantören (skicka från ditt eget mejl)
+
+> Ämne: Frågor inför val av leverantör – nyckelregister med personuppgifter
+>
+> Hej,
+>
+> Jag planerar en webbtjänst för nyckelregister åt bostadsrättsföreningar och företag. Registret innehåller personuppgifter (namn, kontaktuppgifter, vem som har vilken nyckel) och kan därför vara känsligt. Vi tänker använda er [hanterade PostgreSQL / server] i [datacenter].
+>
+> Jag vill ha skriftligt svar för just den tjänsten:
+> 1. I vilket land och vilket datacenter ligger datan, backuperna och loggarna?
+> 2. Kopieras något utanför EU/EES, även tillfälligt?
+> 3. Varifrån kan er support och er drift komma åt datan, och hur loggas den åtkomsten?
+> 4. Vilka underleverantörer (underbiträden) används, och var hör de hemma?
+> 5. Ägs ert bolag direkt eller indirekt av ett bolag utanför EU/EES, och kan ni bli tvingade att lämna ut data till en myndighet utanför EU/EES?
+> 6. Krypteras datan och backuperna när de lagras? Vem har nycklarna?
+> 7. Hur ofta tas backup, hur länge sparas den, och hur återställer vi den?
+> 8. Har ni ett personuppgiftsbiträdesavtal vi kan skriva under?
+> 9. Vad kostar den minsta nivån per månad, och är någon prisändring planerad?
+>
+> Tack på förhand!
+> [Namn, telefon]
