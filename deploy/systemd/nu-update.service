@@ -1,0 +1,6 @@
+[Unit]
+Description=Hämtar och installerar ny version av Nyckeluppgifter
+
+[Service]
+Type=oneshot
+ExecStart=/opt/nyckeluppgifter/repo/deploy/update.sh

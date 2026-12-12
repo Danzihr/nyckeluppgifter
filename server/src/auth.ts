@@ -191,7 +191,13 @@ export async function createInvite(userId: string, email: string) {
   await asAuth(async c => {
     await c.query(`insert into login_codes (user_id, purpose, code_hash, expires_at) values ($1,'invite',$2, now() + interval '3 days')`, [userId, sha256(t)]);
   });
-  await sendMail({ to: email, subject: 'Välkommen till Nyckeluppgifter',
-    text: `Du har fått ett konto i Nyckeluppgifter.\n\nVälj ditt lösenord här (länken gäller i 3 dagar):\n${config.publicUrl()}/#/inbjudan/${t}\n` });
+  try {
+    await sendMail({ to: email, subject: 'Välkommen till Nyckeluppgifter',
+      text: `Du har fått ett konto i Nyckeluppgifter.\n\nVälj ditt lösenord här (länken gäller i 3 dagar):\n${config.publicUrl()}/#/inbjudan/${t}\n` });
+  } catch (e) {
+    // Gick mejlet inte iväg ska länken inte heller gälla.
+    await asAuth(c => c.query(`delete from login_codes where purpose = 'invite' and code_hash = $1`, [sha256(t)]));
+    throw e;
+  }
   return t;
 }

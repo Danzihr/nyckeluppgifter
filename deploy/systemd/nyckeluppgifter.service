@@ -1,0 +1,25 @@
+[Unit]
+Description=Nyckeluppgifter
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=nu
+Group=nu
+WorkingDirectory=/opt/nyckeluppgifter/repo/server
+EnvironmentFile=/etc/nyckeluppgifter/app.env
+Environment=PATH=/opt/node/bin:/usr/bin:/bin
+ExecStart=/opt/node/bin/node --import tsx src/main.ts
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/nyckeluppgifter
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

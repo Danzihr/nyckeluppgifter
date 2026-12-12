@@ -1,0 +1,7 @@
+[Unit]
+Description=Krypterad backup av Nyckeluppgifter
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/nyckeluppgifter/backup.env
+ExecStart=/opt/nyckeluppgifter/repo/server/scripts/backup.sh

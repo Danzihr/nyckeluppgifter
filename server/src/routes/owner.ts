@@ -5,6 +5,11 @@ import { asUser } from '../db.js';
 import { Uuid, FullName, mustBeOwner } from '../common.js';
 import { seclog } from '../seclog.js';
 import { createInvite } from '../auth.js';
+import { readFile, unlink } from 'node:fs/promises';
+
+// Säkerhetsnycklar som installationen lämnar åt ägaren att spara (backupnyckel och DATA_KEY).
+// Visas bara för ägaren med tvåfaktor, och raderas från servern när ägaren har sparat dem.
+const keysFile = () => process.env.KEYS_TO_SAVE_FILE ?? '/var/lib/nyckeluppgifter/spara-nycklar.txt';
 
 const Email = z.string().trim().toLowerCase().email().max(120);
 const Text = (max: number) => z.string().trim().min(1).max(max).refine(s => !/[0-9]{5,}/.test(s), 'Skriv aldrig koder');
@@ -13,6 +18,25 @@ const Desig = z.string().trim().regex(/^[A-Za-zÅÄÖåäö0-9-]{1,8}$/);
 // Ägaren skapar kunder och låssmedskonton och lägger in låsscheman för hand.
 // Ägaren ser inte vem som har vilken nyckel eller kvittenser.
 export function ownerRoutes(app: FastifyInstance) {
+  app.get('/api/owner/keys-to-save', async req => {
+    const uid = await requireUser(req);
+    return asUser(uid, async c => {
+      await mustBeOwner(c);
+      const text = await readFile(keysFile(), 'utf8').catch(() => null);
+      if (text) await seclog(c, uid, 'keys_viewed');
+      return { text };
+    });
+  });
+  app.post('/api/owner/keys-to-save/done', async req => {
+    const uid = await requireUser(req);
+    return asUser(uid, async c => {
+      await mustBeOwner(c);
+      await unlink(keysFile()).catch(() => {});
+      await seclog(c, uid, 'keys_saved');
+      return { ok: true };
+    });
+  });
+
   app.get('/api/owner/overview', async req => {
     const uid = await requireUser(req);
     return asUser(uid, async c => {

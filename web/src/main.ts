@@ -687,9 +687,25 @@ async function securityLogView() {
   const EV: Record<string, string> = { login_ok: 'Inloggning', login_failed: 'Misslyckad inloggning', login_locked: 'Inloggning pausad en stund', logout: 'Utloggning', totp_enabled: 'Tvåfaktor påslagen',
     code_sent: 'Kod skickad', role_granted: 'Behörighet given', role_revoked: 'Behörighet borttagen', account_created: 'Konto skapat', export: 'Export', order_approved: 'Godkänd beställning',
     order_denied: 'Nekad beställning', order_ready: 'Klar att hämta', handout: 'Utlämning', id_checked: 'Legitimation kontrollerad', lost_reported: 'Rapporterad borttappad',
-    lost_decided: 'Beslut om låsbyte', prices_changed: 'Priser ändrade', schema_changed: 'Låsschema ändrat', customer_created: 'Kund skapad', locksmith_created: 'Låssmed skapad', gallring: 'Gallring av gamla uppgifter' };
+    lost_decided: 'Beslut om låsbyte', prices_changed: 'Priser ändrade', schema_changed: 'Låsschema ändrat', customer_created: 'Kund skapad', locksmith_created: 'Låssmed skapad', gallring: 'Gallring av gamla uppgifter', keys_viewed: 'Säkerhetsnycklar visade', keys_saved: 'Säkerhetsnycklar borttagna från servern' };
   show(h`<h1>Säkerhetslogg</h1><div class="list">${l.map(x => h`<div class="item"><span class="grow"><b>${EV[x.event] ?? x.event}</b>${x.actor ?? (x.event === 'gallring' ? 'Automatiskt' : 'Okänd')}${x.customer ? ' · ' + x.customer : ''}<br><span class="mut">${new Date(x.at).toLocaleString('sv-SE')}</span></span></div>`)}</div>`,
     { back: '/mer', nav: false, title: 'Säkerhetslogg' });
+}
+
+async function keysToSaveView() {
+  const r = await api<{ text: string | null }>('GET', '/api/owner/keys-to-save');
+  if (!r.text) return show(h`<h1>Säkerhetsnycklar</h1><p>Nycklarna är sparade och borttagna från servern.</p>`, { back: '/mer', nav: false, title: 'Säkerhetsnycklar' });
+  show(h`<h1>Spara de här nycklarna</h1>
+    <p>Spara dem i din lösenordshanterare. Inte i mejl eller chatt. Utan dem går backuperna inte att använda.</p>
+    <pre class="secret">${r.text}</pre>
+    <div class="stack"><button class="btn" type="button" data-a="copy">Kopiera</button>
+    <button class="btn primary" type="button" data-a="done">Jag har sparat dem</button></div>`, { back: '/mer', nav: false, title: 'Säkerhetsnycklar' }, {
+    copy: async () => { await navigator.clipboard.writeText(r.text!); toast('Kopierat'); },
+    done: async () => {
+      if (!await confirmBox('Har du sparat nycklarna?', ['De tas bort från servern och visas aldrig igen.'], 'Ja, ta bort dem')) return;
+      await api('POST', '/api/owner/keys-to-save/done'); toast('Borttagna från servern'); go('/mer');
+    },
+  });
 }
 
 /* =================== Mer =================== */
@@ -698,7 +714,7 @@ function moreView() {
   const items: [string, string][] = [];
   if (mode === 'admin') items.push(['/pris', `Pris till ${T().users.toLowerCase()}`], ['/boende', T().users], ['/kvittenser', 'Kvittenser'], ['__export', 'Exportera registret']);
   if (mode === 'ls') items.push(['/priser', 'Era priser']);
-  if (mode === 'owner') items.push(['/logg', 'Säkerhetslogg']);
+  if (mode === 'owner') items.push(['/spara-nycklar', 'Säkerhetsnycklar att spara'], ['/logg', 'Säkerhetslogg']);
   show(h`<h1>Mer</h1><div class="list">${items.map(([p, t]) => p === '__export' ? h`<button class="item" type="button" data-a="exp"><span class="grow"><b>${t}</b></span>${IC.chev}</button>`
       : h`<button class="item" type="button" data-go="${p}"><span class="grow"><b>${t}</b></span>${IC.chev}</button>`)}</div>
     ${opts.length > 1 ? h`<h2>Visa som</h2><div class="stack">${opts.map(o => h`<button class="choice" type="button" data-a="view" data-v="${o.id}" aria-pressed="${(mem ? mode + ':' + mem.customer_id : mode) === o.id}"><span class="radio"></span>${o.label}</button>`)}</div>` : ''}
@@ -724,7 +740,7 @@ async function route() {
     resident: { '/': residentHome, '/bestall': orderView, '/mina': myKeysView, '/tappat': lostView },
     admin: { '/': adminHome, '/nycklar': () => adminKeysView(), '/lamna-ut': handoutView, '/borttappad': adminLostPick, '/pris': priceView, '/boende': residentsView, '/kvittenser': receiptsView },
     ls: { '/': () => lsHome(), '/kunder': lsCustomersView, '/priser': lsPricesView },
-    owner: { '/': ownerHome, '/ny-kund': newCustomerView, '/lassmeder': ownerLocksmithsView, '/logg': securityLogView },
+    owner: { '/': ownerHome, '/ny-kund': newCustomerView, '/lassmeder': ownerLocksmithsView, '/logg': securityLogView, '/spara-nycklar': keysToSaveView },
   };
   const kund = p.match(/^\/kund\/([0-9a-f-]{36})$/);
   try {

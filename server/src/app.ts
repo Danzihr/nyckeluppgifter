@@ -2,7 +2,7 @@ import Fastify, { type FastifyRequest, type FastifyReply } from 'fastify';
 import cookie from '@fastify/cookie';
 import { ZodError } from 'zod';
 import { authRoutes, loadSession } from './auth.js';
-import { asUser } from './db.js';
+import { asUser, asSystem } from './db.js';
 import { residentRoutes } from './routes/resident.js';
 import { adminRoutes, stockRoutes } from './routes/admin.js';
 import { locksmithRoutes } from './routes/locksmith.js';
@@ -63,6 +63,9 @@ export function buildApp() {
   });
 
   authRoutes(app);
+  // För drift: svarar bara om servern och databasen fungerar. Innehåller inga uppgifter.
+  app.get('/api/health', async () => { await asSystem(c => c.query('select 1')); return { ok: true }; });
+
   app.get('/api/me', async req => {
     const uid = await requireUser(req);
     return asUser(uid, async c => {

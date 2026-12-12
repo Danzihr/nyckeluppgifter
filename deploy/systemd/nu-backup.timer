@@ -1,0 +1,9 @@
+[Unit]
+Description=Backup varje natt
+
+[Timer]
+OnCalendar=*-*-* 03:15
+Persistent=true
+
+[Install]
+WantedBy=timers.target

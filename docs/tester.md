@@ -33,3 +33,7 @@ Alla tre rollerna och ägaren, hela flödet beställ → godkänn → klar → u
 - **Gallring:** 8 nya automatiska tester, så nu finns 57 tester totalt och alla klarar sig. De visar att gammalt raderas och nytt finns kvar, att gallringen loggas utan namn och att ingen annan kan låtsas vara gallringen.
 - **Backup:** återställningstestet gav OK. En fel nyckel kan inte läsa backupen. Se docs/backup.md.
 - **Ägarkontot:** skriptet är testat. Lösenordet syns inte när man skriver, sparas bara som hash och kan inte användas om det är för kort. Samma e-postadress kan inte användas två gånger.
+
+## Driftsättning (förberedd 2026-12-12, inte körd på en riktig server än)
+- Testat här: databasmigreringen på en tom databas (körs en gång, och en andra körning ändrar ingenting), testdata och inbjudningar (om e-posten inte fungerar skickas inbjudningarna senare), hälsokontrollen, sidan för säkerhetsnycklar (bara ägaren ser den, och nycklarna raderas efteråt) och syntaxen i alla skript och i cloud-config. 59 automatiska tester klarar sig.
+- Inte testat: hela installationen på en GleSYS-server, certifikat från Actalis, riktig e-post via Scaleway, automatiska uppdateringar och installation på telefon.

@@ -23,7 +23,7 @@ if (gatePw) {
   app.addHook('onRequest', async (req, reply) => {
     const url = req.url.split('?')[0];
     if (url === '/gate.css') return reply.type('text/css').send(GATE_CSS);
-    if (url === '/__gate') return;
+    if (url === '/__gate' || url === '/api/health') return;
     const c = req.headers.cookie?.match(/(?:^|;\s*)nu_gate=([a-f0-9]{64})/)?.[1];
     if (c && safeEq(c, gateToken)) return;
     if (url.startsWith('/api/')) return reply.code(423).send({ error: 'Testlösenord krävs.' });

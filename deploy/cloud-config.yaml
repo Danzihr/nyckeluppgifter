@@ -1,0 +1,66 @@
+## template: glesys
+#cloud-config
+{{> users }}
+# Nyckeluppgifter: installation av pilotservern (bara testdata).
+# Fyll i raderna under "DINA UPPGIFTER". Allt annat gör servern själv.
+write_files:
+  - path: /etc/nyckeluppgifter/install.conf
+    permissions: '0600'
+    content: |
+      # ---- DINA UPPGIFTER ----
+      OWNER_EMAIL=din.epost@exempel.se
+      GATE_PASSWORD='hitta-pa-ett-testlosenord'
+      ACTALIS_KID=fran-actalis
+      ACTALIS_HMAC=fran-actalis
+      SCW_PROJECT_ID=fran-scaleway
+      SCW_SECRET_KEY=fran-scaleway
+      # ---- RÖR INTE RESTEN ----
+      DOMAIN=pilot.nyckeluppgifter.se
+      MAIL_FROM=no-reply@nyckeluppgifter.se
+      REPO=git@github.com:danzihr/nyckeluppgifter.git
+  - path: /root/steg1.sh
+    permissions: '0700'
+    content: |
+      #!/bin/bash
+      # Steg 1: grundskydd, program och nyckel till GitHub. Sedan hämtas koden och steg 2 (deploy/install.sh) körs.
+      set -euo pipefail
+      [ -f /opt/nyckeluppgifter/.klar ] && exit 0
+      source /etc/nyckeluppgifter/install.conf
+      export DEBIAN_FRONTEND=noninteractive
+      mkdir -p /var/www/setup && touch /var/www/setup/steg.txt
+      step() { echo "$(date +%H:%M) $*" >> /var/www/setup/steg.txt; }
+      step "Installerar program och säkerhetsuppdateringar"
+      if [ ! -f /swapfile ]; then fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap -q /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab; fi
+      apt-get update -q && apt-get -y -q upgrade
+      apt-get install -y -q git caddy postgresql age ufw unattended-upgrades curl openssl xz-utils
+      ufw default deny incoming && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable
+      printf 'Unattended-Upgrade::Automatic-Reboot "true";\nUnattended-Upgrade::Automatic-Reboot-Time "04:30";\n' > /etc/apt/apt.conf.d/52nyckeluppgifter
+      systemctl enable --now unattended-upgrades
+      id nu >/dev/null 2>&1 || useradd --system --create-home --home-dir /home/nu --shell /usr/sbin/nologin nu
+      chgrp nu /etc/nyckeluppgifter && chmod 750 /etc/nyckeluppgifter
+      install -d -o nu -g nu -m 700 /home/nu/.ssh
+      [ -f /home/nu/.ssh/id_ed25519 ] || sudo -u nu ssh-keygen -q -t ed25519 -N '' -C nyckeluppgifter-server -f /home/nu/.ssh/id_ed25519
+      echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > /home/nu/.ssh/known_hosts
+      chown nu:nu /home/nu/.ssh/known_hosts
+      cat > /var/www/setup/index.html <<X
+      <!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <meta http-equiv="refresh" content="20"><title>Installation</title></head>
+      <body style="font:19px/1.5 system-ui;max-width:720px;margin:24px auto;padding:0 16px">
+      <h1>Installation av Nyckeluppgifter</h1>
+      <p>Kopiera nyckeln nedan och lägg in den på GitHub: repot nyckeluppgifter, Settings, Deploy keys, Add deploy key.
+      Kryssa INTE i "Allow write access".</p>
+      <pre style="white-space:pre-wrap;word-break:break-all;background:#eee;padding:12px;user-select:all">$(cat /home/nu/.ssh/id_ed25519.pub)</pre>
+      <h2>Förlopp</h2><iframe src="steg.txt" style="width:100%;height:320px;border:1px solid #999"></iframe>
+      </body></html>
+      X
+      printf ':80 {\n\troot * /var/www/setup\n\tfile_server\n}\n' > /etc/caddy/Caddyfile
+      systemctl restart caddy
+      step "Väntar på att nyckeln läggs in på GitHub"
+      until sudo -u nu git ls-remote "$REPO" >/dev/null 2>&1; do sleep 15; done
+      step "Hämtar koden"
+      install -d -o nu -g nu /opt/nyckeluppgifter
+      [ -d /opt/nyckeluppgifter/repo ] || sudo -u nu git clone -q "$REPO" /opt/nyckeluppgifter/repo
+      /opt/nyckeluppgifter/repo/deploy/install.sh
+      touch /opt/nyckeluppgifter/.klar
+runcmd:
+  - [bash, -c, "nohup /root/steg1.sh >> /var/log/nyckeluppgifter-install.log 2>&1 &"]
