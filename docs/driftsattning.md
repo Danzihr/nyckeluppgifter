@@ -4,7 +4,7 @@ Bara testdata. Gör en del i taget. Om något strular, skicka en skärmbild till
 
 **Kostnad per månad (exkl. moms):**
 - Server hos UpCloud: 6 €, plus en liten summa för daglig backup.
-- E-post hos Loopia: ungefär 80–90 kr.
+- Loopia: paketet **E-post** (79 kr vid årsbetalning) och **LoopiaDNS** (10 kr). LoopiaDNS behövs för att kunna lägga till adressen pilot.nyckeluppgifter.se.
 - Certifikat hos Actalis: gratis.
 
 **Vilken e-post du registrerar konton med:** din privata e-post går bra nu. Kontona står ändå i ditt namn, och du kan byta e-post i dem när du startar ett bolag. Slå på tvåfaktor överallt där det går.
@@ -14,7 +14,7 @@ Bara testdata. Gör en del i taget. Om något strular, skicka en skärmbild till
 ## Kan göras nu, på telefonen
 
 ### 1. Loopia: e-post åt appen
-1. Logga in på Loopia och beställ e-post för **nyckeluppgifter.se**. Det minsta paketet räcker.
+1. Logga in på Loopia och välj **Uppgradera ditt konto**. Beställ **E-post** och **LoopiaDNS**. Ändra inget annat: domänens inställning ska stå kvar på *Parkerad*.
 2. Skapa adressen **no-reply@nyckeluppgifter.se**. Appen skickar sina mejl från den: koder och inbjudningar.
 3. Ge den ett långt lösenord: minst 16 tecken, bara bokstäver a–z, siffror och bindestreck, till exempel `Bla-Hast-Sommar-2027-Fyr`. Spara det i din lösenordshanterare.
 
