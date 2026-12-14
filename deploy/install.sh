@@ -3,12 +3,12 @@
 # Kan köras igen utan att något skrivs över: hemligheter och data som redan finns behålls.
 set -euo pipefail
 R=/opt/nyckeluppgifter/repo; E=/etc/nyckeluppgifter
-source "$E/install.conf"   # DOMAIN, OWNER_EMAIL, GATE_PASSWORD, ACTALIS_KID, ACTALIS_HMAC, SCW_SECRET_KEY, SCW_PROJECT_ID, MAIL_FROM
+source "$E/install.conf"   # DOMAIN, OWNER_EMAIL, GATE_PASSWORD, ACTALIS_KID, ACTALIS_HMAC, SMTP_PASS, SMTP_HOST, MAIL_FROM
 step() { echo "$(date +%H:%M) $*" | tee -a /var/www/setup/steg.txt; }
 fail() { step "FEL: $*"; exit 1; }
 [[ "$OWNER_EMAIL" =~ ^[^@+[:space:]]+@[^@[:space:]]+\.[a-z]+$ ]] || fail "OWNER_EMAIL ser inte ut som en e-postadress (utan +)"
 [[ "$GATE_PASSWORD" =~ ^[A-Za-z0-9-]{10,}$ ]] || fail "Testlösenordet ska ha minst 10 tecken och bara bokstäver a-z, siffror och bindestreck"
-[[ "$SCW_PROJECT_ID" =~ ^[0-9a-f-]{36}$ ]] || fail "SCW_PROJECT_ID ser inte rätt ut"
+[[ "$SMTP_PASS" =~ ^[A-Za-z0-9-]{16,}$ ]] || fail "SMTP_PASS ska vara lösenordet till no-reply-adressen: minst 16 tecken, bara a-z, siffror och bindestreck"
 rnd() { openssl rand -base64 32 | tr -d '/+=' | cut -c1-32; }
 
 step "Installerar Node.js"
@@ -42,10 +42,12 @@ PUBLIC_URL=https://$DOMAIN
 DATABASE_URL_APP=postgres://nu_app:$NU_APP_PW@127.0.0.1:5432/nyckeluppgifter
 DATABASE_URL_AUTH=postgres://nu_auth:$NU_AUTH_PW@127.0.0.1:5432/nyckeluppgifter
 DATA_KEY=$DATA_KEY
-MAIL_MODE=scaleway
+MAIL_MODE=smtp
 MAIL_FROM=$MAIL_FROM
-SCW_SECRET_KEY=$SCW_SECRET_KEY
-SCW_PROJECT_ID=$SCW_PROJECT_ID
+SMTP_HOST=$SMTP_HOST
+SMTP_PORT=465
+SMTP_USER=$MAIL_FROM
+SMTP_PASS=$SMTP_PASS
 PILOT_GATE_PASSWORD=$GATE_PASSWORD
 KEYS_TO_SAVE_FILE=/var/lib/nyckeluppgifter/spara-nycklar.txt
 X
@@ -134,5 +136,5 @@ fi
 
 step "Rensar"
 rm -f /var/lib/cloud/instance/user-data.txt* /var/lib/cloud/instance/cloud-config.txt 2>/dev/null || true
-sed -i -E 's/^(GATE_PASSWORD|ACTALIS_HMAC|SCW_SECRET_KEY)=.*/\1=(flyttad)/' "$E/install.conf"
+sed -i -E 's/^(GATE_PASSWORD|ACTALIS_HMAC|SMTP_PASS)=.*/\1=(flyttad)/' "$E/install.conf"
 step "KLAR. Öppna https://$DOMAIN"

@@ -30,7 +30,8 @@ Alla priser är exkl. moms och hämtade via webbsökning. Leverantörernas egna 
 - **Det du underhåller själv:** ingenting dagligen. Servern uppdaterar sig själv, tar backup och gallrar. Det du gör är att vara med på återställningstestet en gång i månaden. Larm via mejl när något går fel finns inte än.
 
 ## E-post och SMS
-- **E-post: Scaleway Transactional Email.** Franskt bolag (Iliadkoncernen). Enligt Scaleway lagras allt i Paris, och inget kopieras utanför EU. Inga underbiträden för mejlens innehåll. Ca 0,25 € per 1 000 mejl. Piloten kostar i praktiken nästan ingenting.
+- **E-post (ändrat 2026-12-14): Loopia.** Loopia AB i Stockholm, där domänen redan finns. Det kostar ungefär 80–90 kr i månaden exkl. moms och har en gräns på 200 mejl per timme, vilket räcker för piloten. Appen skickar via SMTP med krypterad anslutning (port 465). Loopia ägs sedan 2024 av team.blue (Belgien), som backas av investeraren Hg (London). Att kontrollera före riktiga uppgifter: lagring, loggar och biträdesavtal.
+- **Reserv: Scaleway Transactional Email.** Franskt bolag (Iliadkoncernen). Enligt Scaleway lagras allt i Paris, och inget kopieras utanför EU. Inga underbiträden för mejlens innehåll. Ca 0,25 € per 1 000 mejl. Piloten kostar i praktiken nästan ingenting.
 - **SMS:** behövs inte i piloten. Senare: 46elks (svensk teleoperatör).
 
 ## Mejl till leverantören (skicka från ditt eget mejl)

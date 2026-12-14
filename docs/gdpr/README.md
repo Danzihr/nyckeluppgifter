@@ -15,7 +15,7 @@ Ordet **[Leverantören]** står för den som driver Nyckeluppgifter. Det är int
 ## Roller i korthet
 - **Kunden** (förening, företag, verksamhet) är **personuppgiftsansvarig** för sitt register.
 - **[Leverantören]** är **personuppgiftsbiträde**: driver appen åt kunden enligt kundens instruktion.
-- **Underbiträden**: UpCloud Oy (server, databas, backup, Stockholm) och Scaleway SAS (e-post, Frankrike).
+- **Underbiträden**: UpCloud Oy (server, databas, backup, Stockholm) och Loopia AB (e-post, Sverige).
 - **Låssmeden**: se öppen fråga 1.
 
 ## Öppna frågor (att ta med till jurist)
@@ -23,7 +23,7 @@ Ordet **[Leverantören]** står för den som driver Nyckeluppgifter. Det är int
 2. **Kund som är privatperson.** Hur fördelas rollerna när kunden inte är en organisation?
 3. **[Leverantörens] egna uppgifter.** Kundkonton, låssmedskonton och säkerhetsloggen kan delvis vara [Leverantörens] egen behandling (för att skydda tjänsten). Det bör stå i en egen förteckning.
 4. **UpCloud.** Skriftligt svar kom 2026-12-14 (se leverantorer.md). Kvar att göra: läsa och spara deras biträdesavtal med lista över underbiträden (bilaga 1) ska läsas och sparas. GleSYS valdes bort 2026-12-14 eftersom deras diskar inte krypteras.
-5. **Scaleway sparar loggar** (mottagare, ämnesrad, tid) så länge domänen är aktiv. Se 3-gallring.md.
+5. **Loopia (e-post):** kontrollera var mejlen lagras, hur länge loggar sparas och att de har ett biträdesavtal. Loopia ägs av team.blue (Belgien), som backas av Hg (London, utanför EU men inte USA). Bedöm om det räcker. Scaleway (Paris) finns kvar i koden som reserv.
 
 ## Källor
 - [IMY: konsekvensbedömning och förteckning enligt art. 35.4](https://www.imy.se/link/61a6f670db5040bba1dcf34bed6fe4c6.aspx)

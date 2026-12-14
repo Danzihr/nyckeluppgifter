@@ -30,7 +30,7 @@ Exempel här:
 7. **Följ upp efteråt.** Vad ska ändras så att det inte händer igen? Lägg till ett automatiskt test om felet satt i koden.
 
 ## Underbiträden
-UpCloud och Scaleway ska meddela [Leverantören] utan dröjsmål. Kontrollera att det står i deras avtal.
+UpCloud och Loopia ska meddela [Leverantören] utan dröjsmål. Kontrollera att det står i deras avtal.
 
 ## Inte en personuppgiftsincident, men allvarligt
 Om en nyckel lämnas ut till fel person följer kunden sina egna rutiner, till exempel låsbyte. Det loggas ändå.

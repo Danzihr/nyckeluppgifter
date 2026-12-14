@@ -24,7 +24,7 @@ Alla tre rollerna och ägaren, hela flödet beställ → godkänn → klar → u
 
 ## Inte testat än
 - På en riktig telefon, installation på hemskärmen och aviseringar.
-- Riktig e-post (Scaleway). Testerna använder en låtsasbrevlåda.
+- Riktig e-post (Loopia). Testerna använder en låtsasbrevlåda. Sändning via SMTP har testats mot en lokal testserver: rätt lösenord ger ett mejl som kommer fram, fel lösenord nekas, och ett ogiltigt certifikat stoppas.
 - Backup och återställning (görs när servern finns).
 - Skärmläsare (VoiceOver/TalkBack) och mycket stor text.
 - Drift på internet, lösenordsskyddet för testadressen och HTTPS.
@@ -36,4 +36,4 @@ Alla tre rollerna och ägaren, hela flödet beställ → godkänn → klar → u
 
 ## Driftsättning (förberedd 2026-12-12, inte körd på en riktig server än)
 - Testat här: databasmigreringen på en tom databas (körs en gång, och en andra körning ändrar ingenting), testdata och inbjudningar (om e-posten inte fungerar skickas inbjudningarna senare), hälsokontrollen, sidan för säkerhetsnycklar (bara ägaren ser den, och nycklarna raderas efteråt) och syntaxen i alla skript och i cloud-config. 59 automatiska tester klarar sig.
-- Inte testat: hela installationen på en GleSYS-server, certifikat från Actalis, riktig e-post via Scaleway, automatiska uppdateringar och installation på telefon.
+- Inte testat: hela installationen på en UpCloud-server, certifikat från Actalis, riktig e-post via Loopia, automatiska uppdateringar och installation på telefon.

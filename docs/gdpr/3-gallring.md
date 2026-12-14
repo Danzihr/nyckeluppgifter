@@ -19,10 +19,10 @@ Grundregel: ingenting sparas längre än det behövs. När tiden har gått ut ra
 | Säkerhetslogg | 12 månader | Raderas |
 | Kundens hela register när avtalet upphör | 30 dagar (för export) | Raderas |
 | Backup | En krypterad backup varje natt, som sparas i 14 dagar. UpCloud tar även egna backuper [tid bekräftas] | Raderade uppgifter försvinner ur backupen inom 14 dagar |
-| Loggar hos Scaleway (mottagare, ämne, tid) | Så länge e-postdomänen är aktiv, enligt Scaleway | Vi ber om radering var tredje månad tills Scaleway kan ställa in en kortare tid. Mejlen innehåller så lite som möjligt |
+| Skickade mejl hos Loopia (no-reply-adressen) | [Kontrollera hos Loopia] | Mappen *Skickat* töms. Mejlen innehåller så lite som möjligt |
 
 **Bokföring:** fakturor görs inte i appen utan i låssmedens eget affärssystem. Därför gäller bokföringslagens sju år inte uppgifterna i appen. Om appen senare tar fram fakturaunderlag ska den här tabellen ses över.
 
 **I koden:** gallringen körs automatiskt en gång per dygn (`server/sql/003_gallring.sql`) och har egna tester (`server/test/gallring.test.ts`). Varje körning skrivs i säkerhetsloggen med antal, utan namn. Gallringen är det enda som får radera ur säkerhetsloggen, och bara rader som är äldre än 12 månader.
 
-**Inte byggt än:** att avsluta en hel kund (30 dagar för export, sedan radering), och att be Scaleway radera loggar.
+**Inte byggt än:** att avsluta en hel kund (30 dagar för export, sedan radering), och att tömma mappen Skickat för no-reply-adressen automatiskt.
