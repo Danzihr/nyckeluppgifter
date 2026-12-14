@@ -8,6 +8,7 @@ write_files:
       # ---- DINA UPPGIFTER ----
       OWNER_EMAIL=BYT1
       GATE_PASSWORD=BYT2
+      # BYT3 och BYT4: ta paret för 90 dagar (90-day DV) från Actalis, inte paret för 1 år.
       ACTALIS_KID=BYT3
       ACTALIS_HMAC=BYT4
       SCW_PROJECT_ID=BYT5
@@ -52,6 +53,21 @@ write_files:
         systemctl restart caddy
         exit 1
       fi
+      # Testa e-posten på riktigt: skicka ett mejl till dig via Scaleway. Går det inte syns Scaleways svar här.
+      step "Testar e-posten (ett testmejl skickas till dig)"
+      BODY=$(MAIL_FROM="$MAIL_FROM" OWNER_EMAIL="$OWNER_EMAIL" SCW_PROJECT_ID="$SCW_PROJECT_ID" python3 -c 'import json,os;print(json.dumps({"from":{"email":os.environ["MAIL_FROM"],"name":"Nyckeluppgifter"},"to":[{"email":os.environ["OWNER_EMAIL"]}],"subject":"Nyckeluppgifter: e-posten fungerar","text":"Servern kan skicka e-post. Du behöver inte göra något med det här mejlet.","project_id":os.environ["SCW_PROJECT_ID"]}))')
+      CODE=$(curl -s -o /tmp/scw.json -w '%{http_code}' --max-time 30 -H "X-Auth-Token: $SCW_SECRET_KEY" -H 'content-type: application/json' -d "$BODY" https://api.scaleway.com/transactional-email/v1alpha1/regions/fr-par/emails || true)
+      if [ "${CODE:0:1}" != 2 ]; then
+        WHY=$(python3 -c 'import json;print(json.load(open("/tmp/scw.json")).get("message",""))' 2>/dev/null | tr -d '<>&' | sed -E 's/[^[:space:]]+@[^[:space:]]+/(adress)/g' | cut -c1-200 || true)
+        case "$CODE" in 401) TIPS="BYT6 (Secret key) stämmer inte.";; 403) TIPS="Nyckeln saknar rätt behörighet i Scaleway, eller BYT5 är fel projekt.";; 404) TIPS="BYT5 (Project ID) stämmer inte, eller domänen post.nyckeluppgifter.se finns inte i det projektet.";; *) TIPS="";; esac
+        step "FEL: e-posten fungerar inte. Scaleway svarade $CODE. $TIPS $WHY"
+        printf '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:19px/1.5 system-ui;max-width:720px;margin:24px auto;padding:0 16px"><h1>E-posten fungerar inte</h1><p>Scaleway svarade <b>%s</b>. %s</p><p><small>%s</small></p><p>Ta bort servern hos UpCloud och skapa en ny med rättade uppgifter.</p>' "$CODE" "$TIPS" "$WHY" > /var/www/setup/index.html
+        printf ':80 {\n\troot * /var/www/setup\n\tfile_server\n}\n' > /etc/caddy/Caddyfile
+        systemctl restart caddy
+        rm -f /tmp/scw.json; exit 1
+      fi
+      rm -f /tmp/scw.json
+      step "E-posten fungerar. Titta efter testmejlet i din inkorg."
       id nu >/dev/null 2>&1 || useradd --system --create-home --home-dir /home/nu --shell /usr/sbin/nologin nu
       chgrp nu /etc/nyckeluppgifter && chmod 750 /etc/nyckeluppgifter
       install -d -o nu -g nu -m 700 /home/nu/.ssh

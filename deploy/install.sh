@@ -91,7 +91,10 @@ curl -sf http://127.0.0.1:3000/api/health >/dev/null || { step "FEL: appen start
 
 step "Lägger in testdata"
 sudo -u nu env OWNER_DATABASE_URL="$OWNER_DATABASE_URL" PILOT_OWNER_EMAIL="$OWNER_EMAIL" bash -c \
-  'set -a; source /etc/nyckeluppgifter/app.env; set +a; cd /opt/nyckeluppgifter/repo/server && /opt/node/bin/npx tsx scripts/pilot-seed.ts' || step "OBS: testdata eller inbjudningar misslyckades. E-posten kanske inte är klar än."
+  'set -a; source /etc/nyckeluppgifter/app.env; set +a; cd /opt/nyckeluppgifter/repo/server && /opt/node/bin/npx tsx scripts/pilot-seed.ts' || {
+  # Försöks igen var femte minut av uppdateraren. Felet visas på den här sidan.
+  [ -f /var/lib/nyckeluppgifter/inbjudningar-saknas ] || { echo "testdata kunde inte läggas in, försöker igen" > /var/lib/nyckeluppgifter/inbjudningar-saknas; chown nu:nu /var/lib/nyckeluppgifter/inbjudningar-saknas; }
+  step "OBS: inbjudningarna gick inte iväg än. Servern försöker igen var 5:e minut."; }
 
 step "Testar backup och återställning"
 if [ -f "$E/backup-hemlig.txt" ]; then
@@ -130,6 +133,8 @@ cat > /etc/caddy/Caddyfile <<X
 		mac_key $HMAC
 	}
 	email $OWNER_EMAIL
+	# RSA fungerar hos alla certifikatutfärdare.
+	key_type rsa2048
 }
 $DOMAIN {
 	encode gzip
@@ -149,4 +154,7 @@ fi
 step "Rensar"
 rm -f /var/lib/cloud/instance/user-data.txt* /var/lib/cloud/instance/cloud-config.txt 2>/dev/null || true
 sed -i -E 's/^(GATE_PASSWORD|ACTALIS_HMAC|SMTP_PASS|SCW_SECRET_KEY)=.*/\1=(flyttad)/' "$E/install.conf"
-step "KLAR. Öppna https://$DOMAIN"
+# Vänta upp till 4 minuter på certifikatet och visa läget för HTTPS och e-post.
+for i in $(seq 1 24); do curl -sf -o /dev/null --max-time 5 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/health" && break; sleep 10; done
+"$R/deploy/status.sh" || true
+step "KLAR. Öppna https://$DOMAIN (se raderna HTTPS och E-post ovan)"

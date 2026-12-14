@@ -18,7 +18,7 @@ async function inviteAll(list: [string, string][]) {
   let failed = 0, why = '';
   for (const [id, email] of list) await createInvite(id, email).catch(e => { failed++; why ||= String(e.message); console.error(`Inbjudan till ${email} kunde inte skickas: ${e.message}`); });
   // Markeringsfilen visas på installationssidan, så den får aldrig innehålla adresser.
-  if (failed) writeFileSync(marker, `${failed} inbjudningar saknas. ${why.replace(/\S+@\S+/g, '(adress)').slice(0, 200)}\n`); else rmSync(marker, { force: true });
+  if (failed) writeFileSync(marker, `${failed} inbjudningar saknas. ${why.replace(/\S+@\S+/g, '(adress)').slice(0, 200)}\n`); else { rmSync(marker, { force: true }); writeFileSync(marker.replace(/saknas$/, 'skickade'), new Date().toISOString() + '\n'); }
   return failed;
 }
 if ((await q('select count(*)::int n from customers')).n > 0) {
