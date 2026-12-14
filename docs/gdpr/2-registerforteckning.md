@@ -22,7 +22,7 @@ Kunden fyller i sin egen förteckning. Förslag på text:
 | Rättslig grund | [Kunden bedömer. Förslag: berättigat intresse av att skydda fastigheten och de boende, eller avtal med medlemmen] |
 | Registrerade | Boende/anställda och andra nyckelinnehavare, de som hämtar nycklar, styrelse/administratörer |
 | Uppgifter | Namn, e-post, telefon, lägenhet/enhet, nyckelinnehav, beställningar, kvittens med underskrift, borttappade nycklar, logg |
-| Mottagare | [Leverantören] (biträde) med underbiträden UpCloud och Loopia; kundens låssmed (ser bara godkända beställningar och namnet på den som hämtar) |
+| Mottagare | [Leverantören] (biträde) med underbiträden UpCloud och Scaleway; kundens låssmed (ser bara godkända beställningar och namnet på den som hämtar) |
 | Överföring utanför EU/EES | Ingen |
 | Gallring | Enligt 3-gallring.md |
 | Säkerhetsåtgärder | Se biträdesavtalet, bilaga 3 |

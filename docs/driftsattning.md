@@ -4,7 +4,8 @@ Bara testdata. Gör en del i taget. Om något strular, skicka en skärmbild till
 
 **Kostnad per månad (exkl. moms):**
 - Server hos UpCloud: 6 €, plus en liten summa för daglig backup.
-- Loopia: paketet **E-post** (79 kr vid årsbetalning) och **LoopiaDNS** (10 kr). LoopiaDNS behövs för att kunna lägga till adressen pilot.nyckeluppgifter.se.
+- E-post hos Scaleway (Paris): 0 kr. 300 mejl i månaden ingår, och därefter kostar det 0,25 € per 1 000 mejl.
+- LoopiaDNS: 10 kr. Behövs för att lägga in adresserna. Loopias e-postpaket behövs **inte**.
 - Certifikat hos Actalis: gratis.
 
 **Vilken e-post du registrerar konton med:** din privata e-post går bra nu. Kontona står ändå i ditt namn, och du kan byta e-post i dem när du startar ett bolag. Slå på tvåfaktor överallt där det går.
@@ -13,10 +14,13 @@ Bara testdata. Gör en del i taget. Om något strular, skicka en skärmbild till
 
 ## Kan göras nu, på telefonen
 
-### 1. Loopia: e-post åt appen
-1. Logga in på Loopia och välj **Uppgradera ditt konto**. Beställ **E-post** och **LoopiaDNS**. Ändra inget annat: domänens inställning ska stå kvar på *Parkerad*.
-2. Skapa adressen **no-reply@nyckeluppgifter.se**. Appen skickar sina mejl från den: koder och inbjudningar.
-3. Ge den ett långt lösenord: minst 16 tecken, bara bokstäver a–z, siffror och bindestreck, till exempel `Bla-Hast-Sommar-2027-Fyr`. Spara det i din lösenordshanterare.
+### 1. Loopia och Scaleway: e-post åt appen
+Appen skickar från **no-reply@post.nyckeluppgifter.se**. Den egna underdomänen *post* gör att nyckeluppgifter.se är ledig för en vanlig e-postlåda senare, till exempel när du startar ett bolag.
+1. **Loopia:** välj **Uppgradera ditt konto** och beställ bara **LoopiaDNS**. Ändra inget annat: domänen ska stå kvar på *Parkerad*.
+2. **Scaleway:** skapa ett konto på scaleway.com med din privata e-post. Välj kontotypen *Personal project*. Slå på tvåfaktor och lägg in ett betalkort.
+3. Välj **Transactional Email**, sedan **Add domain**. Skriv `post.nyckeluppgifter.se`, välj **Paris** och planen **Essential**.
+4. Scaleway visar fyra DNS-poster: SPF, DKIM, MX och DMARC. Lägg in dem i Loopias **DNS-editor** precis som de står. Det kan vi göra tillsammans. Vänta sedan tills Scaleway visar att domänen är godkänd.
+5. Under **IAM** skapar du en **API-nyckel** med behörighet för Transactional Email. Skriv upp **Project ID** och **Secret Key** i din lösenordshanterare. Visa dem inte för någon.
 
 ### 2. Actalis: gratis certifikat för HTTPS
 1. Skapa ett gratis konto för **ACME** hos Actalis med din privata e-post.
@@ -43,7 +47,7 @@ Välj **Deploy server**:
   - `OWNER_EMAIL`: din privata e-post.
   - `GATE_PASSWORD`: ett testlösenord som du hittar på, med minst 10 tecken (a–z, siffror, bindestreck).
   - `ACTALIS_KID` och `ACTALIS_HMAC`: från Actalis.
-  - `SMTP_PASS`: lösenordet till no-reply-adressen.
+  - `SCW_PROJECT_ID` och `SCW_SECRET_KEY`: från Scaleway.
 
 Skriv upp serverns **IP-adress**.
 

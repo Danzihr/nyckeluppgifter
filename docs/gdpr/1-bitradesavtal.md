@@ -71,7 +71,7 @@ Avtalet gäller så länge Biträdet behandlar personuppgifter åt Kunden.
 | Underbiträde | Land, säte | Vad | Var datan finns | Status |
 |---|---|---|---|---|
 | UpCloud Oy (FO 2431560-5) | Finland (Helsingfors). Privatägt inom EU/EES | Server, databas, backup | Stockholm (se-sto1). Backuper i samma datacenter. Diskar krypterade (AES-256) | Skriftligt svar 2026-12-14: bara EU-anställda har åtkomst, åtkomsten loggas, inga externa underbiträden |
-| Loopia AB | Sverige (Stockholm). Ägs av team.blue (Belgien), som backas av investeraren Hg (London) [kontrollera] | Skickar e-post från no-reply@nyckeluppgifter.se (inloggningskoder, inbjudningar, aviseringar, beställningar till kundens egen låssmed) | Sverige [bekräftas skriftligt] | Ej kontrollerat: hur länge Loopia sparar skickade mejl och loggar |
+| Scaleway SAS | Frankrike (Paris), Iliad-koncernen | Skickar e-post från no-reply@post.nyckeluppgifter.se (inloggningskoder, inbjudningar, aviseringar, beställningar till kundens egen låssmed) | Paris. Inga egna underbiträden för e-postens innehåll enligt Scaleway | Loggar sparas så länge domänen är aktiv, radering på begäran |
 
 ## Bilaga 3 – Skyddsåtgärder
 - **Kryptering:**

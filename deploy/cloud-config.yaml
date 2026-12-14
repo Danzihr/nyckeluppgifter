@@ -10,11 +10,11 @@ write_files:
       GATE_PASSWORD='hitta-pa-ett-testlosenord'
       ACTALIS_KID=fran-actalis
       ACTALIS_HMAC=fran-actalis
-      SMTP_PASS=losenordet-till-no-reply-adressen
+      SCW_PROJECT_ID=fran-scaleway
+      SCW_SECRET_KEY=fran-scaleway
       # ---- RÖR INTE RESTEN ----
       DOMAIN=pilot.nyckeluppgifter.se
-      MAIL_FROM=no-reply@nyckeluppgifter.se
-      SMTP_HOST=mailcluster.loopia.se
+      MAIL_FROM=no-reply@post.nyckeluppgifter.se
       REPO=git@github.com:Danzihr/nyckeluppgifter.git
   - path: /root/steg1.sh
     permissions: '0700'
