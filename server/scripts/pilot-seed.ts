@@ -15,9 +15,10 @@ const c = new pg.Client({ connectionString: url }); await c.connect();
 const q = async (sql: string, p: any[] = []) => (await c.query(sql, p)).rows[0];
 const marker = process.env.INVITES_PENDING_FILE ?? '/var/lib/nyckeluppgifter/inbjudningar-saknas';
 async function inviteAll(list: [string, string][]) {
-  let failed = 0;
-  for (const [id, email] of list) await createInvite(id, email).catch(e => { failed++; console.error(`Inbjudan till ${email} kunde inte skickas: ${e.message}`); });
-  if (failed) writeFileSync(marker, String(failed)); else rmSync(marker, { force: true });
+  let failed = 0, why = '';
+  for (const [id, email] of list) await createInvite(id, email).catch(e => { failed++; why ||= String(e.message); console.error(`Inbjudan till ${email} kunde inte skickas: ${e.message}`); });
+  // Markeringsfilen visas på installationssidan, så den får aldrig innehålla adresser.
+  if (failed) writeFileSync(marker, `${failed} inbjudningar saknas. ${why.replace(/\S+@\S+/g, '(adress)').slice(0, 200)}\n`); else rmSync(marker, { force: true });
   return failed;
 }
 if ((await q('select count(*)::int n from customers')).n > 0) {

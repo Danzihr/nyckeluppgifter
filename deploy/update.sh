@@ -9,6 +9,10 @@ if [ -f /var/lib/nyckeluppgifter/inbjudningar-saknas ]; then
   source /etc/nyckeluppgifter/owner.env; source /etc/nyckeluppgifter/install.conf
   sudo -u nu env OWNER_DATABASE_URL="$OWNER_DATABASE_URL" PILOT_OWNER_EMAIL="$OWNER_EMAIL" bash -c \
     'set -a; source /etc/nyckeluppgifter/app.env; set +a; cd /opt/nyckeluppgifter/repo/server && /opt/node/bin/npx tsx scripts/pilot-seed.ts' || true
+  # Visa läget på installationssidan (http://serverns-ip), bara en rad och bara när den ändras.
+  if [ -f /var/lib/nyckeluppgifter/inbjudningar-saknas ]; then msg="E-post: $(head -c 250 /var/lib/nyckeluppgifter/inbjudningar-saknas | tr -d '\n<>&')"
+  else msg="E-post: inbjudningarna är skickade"; fi
+  if [ "$(tail -n 1 /var/www/setup/steg.txt 2>/dev/null | cut -c7-)" != "$msg" ]; then echo "$(date +%H:%M) $msg" >> /var/www/setup/steg.txt; fi
 fi
 sudo -u nu git fetch -q origin main
 old=$(git rev-parse HEAD); new=$(git rev-parse origin/main)

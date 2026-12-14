@@ -27,7 +27,12 @@ export async function sendMail(m: Mail) {
       project_id: process.env.SCW_PROJECT_ID,
     }),
   });
-  if (!r.ok) throw new Error('E-post kunde inte skickas: ' + r.status);
+  if (!r.ok) {
+    // Scalewaysvarets korta felmeddelande, utan e-postadresser, så att felet går att förstå.
+    const body = await r.json().catch(() => ({})) as { message?: unknown };
+    const why = String(body.message ?? '').replace(/\S+@\S+/g, '(adress)').slice(0, 150);
+    throw new Error(`E-post kunde inte skickas: ${r.status}${why ? ' ' + why : ''}`);
+  }
 }
 /** Aviseringar säger bara att det finns något nytt. Inga namn, nycklar eller adresser. */
 export const newsMail = (to: string) => sendMail({
