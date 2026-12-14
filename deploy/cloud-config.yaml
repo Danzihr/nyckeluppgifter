@@ -1,7 +1,5 @@
-## template: glesys
 #cloud-config
-{{> users }}
-# Nyckeluppgifter: installation av pilotservern (bara testdata).
+# Nyckeluppgifter: installation av pilotservern (bara testdata). Görs för UpCloud (Stockholm), men fungerar på vilken server som helst med Ubuntu 24.04 och cloud-init.
 # Fyll i raderna under "DINA UPPGIFTER". Allt annat gör servern själv.
 write_files:
   - path: /etc/nyckeluppgifter/install.conf

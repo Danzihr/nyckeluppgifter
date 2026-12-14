@@ -14,10 +14,14 @@ Alla priser är exkl. moms och hämtade via webbsökning. Leverantörernas egna 
 | Minsta server | Ej hittat | Ca 140 kr/mån (1 vCPU, 1 GB) | 3 €/mån (1 GB) |
 | Amerikanskt i kedjan? | Inget hittat | Inget hittat | Inget hittat |
 
-## Förslag
-- **Piloten med testdata:** en liten server hos GleSYS med databasen på samma server. Ca 150–250 kr/mån.
-- **Riktiga data:** GleSYS hanterad PostgreSQL + en server, om GleSYS svarar bra på mejlet. Enklast för en person: en leverantör, och GleSYS sköter databasens uppdateringar och backup. Elastx är ett säkrare men dyrare val (ca 2 000–2 300 kr/mån bara för databasen + server).
-- **Vad du underhåller själv:** med egen server behöver servern säkerhetsuppdateringar (sker automatiskt) och någon som ser till att backupen fungerar. Med hanterad databas sköter leverantören databasen.
+## Förslag (ändrat 2026-12-14)
+- **GleSYS valdes bort.** Deras support svarade skriftligt 2026-12-14 att diskarna inte krypteras. Det strider mot kravet på kryptering av lagrad data. Supportens åtkomst kunde de inte heller svara på.
+- **UpCloud i Stockholm för både piloten och riktiga data:**
+  - kryptering av diskarna (AES-256) utan extra kostnad, vald när servern skapas;
+  - underbiträden är enligt UpCloud bara egna helägda bolag;
+  - ungefär 5–15 € i månaden för en liten server.
+  - **Väntar på skriftligt svar** om supportens åtkomst, var backuperna ligger och vem som äger bolaget.
+- **Det du underhåller själv:** ingenting dagligen. Servern uppdaterar sig själv, tar backup och gallrar. Det du gör är att läsa eventuella larmmejl och göra återställningstestet en gång i månaden.
 
 ## E-post och SMS
 - **E-post: Scaleway Transactional Email.** Franskt bolag (Iliadkoncernen). Enligt Scaleway lagras allt i Paris, och inget kopieras utanför EU. Inga underbiträden för mejlens innehåll. Ca 0,25 € per 1 000 mejl. Piloten kostar i praktiken nästan ingenting.

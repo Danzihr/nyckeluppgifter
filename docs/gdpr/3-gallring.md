@@ -18,7 +18,7 @@ Grundregel: ingenting sparas längre än det behövs. När tiden har gått ut ra
 | Konto för administratör eller låssmed | Tills uppdraget upphör | Stängs direkt, raderas efter 30 dagar |
 | Säkerhetslogg | 12 månader | Raderas |
 | Kundens hela register när avtalet upphör | 30 dagar (för export) | Raderas |
-| Backup | Löpande. GleSYS sparar en backup per dag i 14 dagar [bekräftas] | Raderade uppgifter försvinner ur backupen inom 14 dagar |
+| Backup | En krypterad backup varje natt, som sparas i 14 dagar. UpCloud tar även egna backuper [tid bekräftas] | Raderade uppgifter försvinner ur backupen inom 14 dagar |
 | Loggar hos Scaleway (mottagare, ämne, tid) | Så länge e-postdomänen är aktiv, enligt Scaleway | Vi ber om radering var tredje månad tills Scaleway kan ställa in en kortare tid. Mejlen innehåller så lite som möjligt |
 
 **Bokföring:** fakturor görs inte i appen utan i låssmedens eget affärssystem. Därför gäller bokföringslagens sju år inte uppgifterna i appen. Om appen senare tar fram fakturaunderlag ska den här tabellen ses över.

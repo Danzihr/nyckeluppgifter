@@ -17,7 +17,7 @@ Exempel här:
 |---|---|---|
 | Ansvarig hos [Leverantören] | [ ] | [ ] |
 | Ersättare | [ ] | [ ] |
-| GleSYS support | – | +46 346 73 88 00 |
+| UpCloud support | support@upcloud.com, chatt i kontrollpanelen | – |
 | IMY:s anmälan | e-tjänst på imy.se | – |
 
 ## Steg
@@ -30,7 +30,7 @@ Exempel här:
 7. **Följ upp efteråt.** Vad ska ändras så att det inte händer igen? Lägg till ett automatiskt test om felet satt i koden.
 
 ## Underbiträden
-GleSYS och Scaleway ska meddela [Leverantören] utan dröjsmål. Kontrollera att det står i deras avtal.
+UpCloud och Scaleway ska meddela [Leverantören] utan dröjsmål. Kontrollera att det står i deras avtal.
 
 ## Inte en personuppgiftsincident, men allvarligt
 Om en nyckel lämnas ut till fel person följer kunden sina egna rutiner, till exempel låsbyte. Det loggas ändå.

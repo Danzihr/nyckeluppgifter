@@ -70,7 +70,7 @@ Avtalet gäller så länge Biträdet behandlar personuppgifter åt Kunden.
 ## Bilaga 2 – Underbiträden
 | Underbiträde | Land, säte | Vad | Var datan finns | Status |
 |---|---|---|---|---|
-| GleSYS AB | Sverige (Falkenberg). Ägs av Cube Infrastructure Managers, Luxemburg | Server, databas, backup | Sverige [bekräftas skriftligt] | Väntar på svar om kryptering, backup och supportens åtkomst |
+| UpCloud Oy | Finland (Helsingfors). Ägare [bekräftas skriftligt] | Server, databas, backup | Stockholm. Diskarna krypteras (AES-256) | Väntar på svar om supportens åtkomst och var backuperna ligger |
 | Scaleway SAS | Frankrike (Paris) | Skickar e-post (inloggningskoder, inbjudningar, aviseringar, beställningar till kundens egen låssmed) | Paris. Inga egna underbiträden för e-postinnehåll enligt Scaleway | Kontrollerat via Scaleways dokumentation |
 
 ## Bilaga 3 – Skyddsåtgärder
