@@ -40,6 +40,12 @@ Alla priser är exkl. moms och hämtade via webbsökning. Leverantörernas egna 
 - **Reserv: Scaleway Transactional Email.** Franskt bolag (Iliadkoncernen). Enligt Scaleway lagras allt i Paris, och inget kopieras utanför EU. Inga underbiträden för mejlens innehåll. Ca 0,25 € per 1 000 mejl. Piloten kostar i praktiken nästan ingenting.
 - **SMS:** behövs inte i piloten. Senare: 46elks (svensk teleoperatör).
 
+## Att hålla koll på (läggs till 2026-12-14)
+- **Actalis gratisplan gäller ett år** (till december 2027). Certifikaten är 90 dagar och förnyas automatiskt via ACME. Innan appen går skarpt: välj Bronze (cirka 12,50 € i månaden) eller ett annat europeiskt alternativ.
+- **Scaleway API-nyckeln slutar gälla december 2027.** Förnya den i november 2027. Nyckeln har bara rätten TransactionalEmailEmailApiCreate i projektet Nyckeluppgifter.
+- **Scaleway TEM-priset höjs 1 januari 2027:** 0,40 € per 1 000 mejl över de 300 gratis i månaden.
+- När servern finns: begränsa Scaleway-nyckeln till serverns IP-adress (IAM-villkor).
+
 ## Mejl till leverantören (skicka från ditt eget mejl)
 
 > Ämne: Frågor inför val av leverantör – nyckelregister med personuppgifter
