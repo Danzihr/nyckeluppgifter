@@ -6,12 +6,12 @@ write_files:
     permissions: '0600'
     content: |
       # ---- DINA UPPGIFTER ----
-      OWNER_EMAIL=din.epost@exempel.se
-      GATE_PASSWORD='hitta-pa-ett-testlosenord'
-      ACTALIS_KID=fran-actalis
-      ACTALIS_HMAC=fran-actalis
-      SCW_PROJECT_ID=fran-scaleway
-      SCW_SECRET_KEY=fran-scaleway
+      OWNER_EMAIL=BYT1
+      GATE_PASSWORD=BYT2
+      ACTALIS_KID=BYT3
+      ACTALIS_HMAC=BYT4
+      SCW_PROJECT_ID=BYT5
+      SCW_SECRET_KEY=BYT6
       # ---- RÖR INTE RESTEN ----
       DOMAIN=pilot.nyckeluppgifter.se
       MAIL_FROM=no-reply@post.nyckeluppgifter.se
@@ -23,10 +23,13 @@ write_files:
       # Steg 1: grundskydd, program och nyckel till GitHub. Sedan hämtas koden och steg 2 (deploy/install.sh) körs.
       set -euo pipefail
       [ -f /opt/nyckeluppgifter/.klar ] && exit 0
-      source /etc/nyckeluppgifter/install.conf
       export DEBIAN_FRONTEND=noninteractive
       mkdir -p /var/www/setup && touch /var/www/setup/steg.txt
       step() { echo "$(date +%H:%M) $*" >> /var/www/setup/steg.txt; }
+      trap 'step "FEL: installationen stannade (rad $LINENO). Skicka en bild av den här sidan."' ERR
+      # Telefoner byter gärna tecken när man klistrar in. Byt tillbaka dem och ta bort skräptecken.
+      sed -i -e "s/\r//g" -e "s/‘/'/g" -e "s/’/'/g" -e 's/“//g' -e 's/”//g' -e 's/"//g' -e "s/'//g" -e 's/—/--/g' -e 's/–/-/g' -e 's/\xc2\xa0/ /g' -e 's/[[:space:]]*$//' -e 's/=[[:space:]]*/=/' /etc/nyckeluppgifter/install.conf
+      source /etc/nyckeluppgifter/install.conf
       step "Installerar program och säkerhetsuppdateringar"
       if [ ! -f /swapfile ]; then fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap -q /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab; fi
       apt-get update -q && apt-get -y -q upgrade
@@ -34,6 +37,21 @@ write_files:
       ufw default deny incoming && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable
       printf 'Unattended-Upgrade::Automatic-Reboot "true";\nUnattended-Upgrade::Automatic-Reboot-Time "04:30";\n' > /etc/apt/apt.conf.d/52nyckeluppgifter
       systemctl enable --now unattended-upgrades
+      # Kontrollera uppgifterna direkt, så att ett fel syns innan något mer görs.
+      F=""
+      [[ "$OWNER_EMAIL" =~ ^[^@+[:space:]]+@[^@[:space:]]+\.[a-z]+$ ]] || F="$F<li>BYT1: din e-post (utan +)</li>"
+      [[ "$GATE_PASSWORD" =~ ^[A-Za-z0-9-]{10,}$ ]] || F="$F<li>BYT2: testlösenordet, minst 10 tecken, bara a-z, A-Z, 0-9 och -</li>"
+      [[ "$ACTALIS_KID" =~ ^[^[:space:]]{6,}$ && "$ACTALIS_KID" != BYT3 ]] || F="$F<li>BYT3: KID från Actalis</li>"
+      [[ "$ACTALIS_HMAC" =~ ^[A-Za-z0-9_+/=-]{20,}$ ]] || F="$F<li>BYT4: HMAC från Actalis</li>"
+      [[ "$SCW_PROJECT_ID" =~ ^[0-9a-f-]{36}$ ]] || F="$F<li>BYT5: Project ID från Scaleway</li>"
+      [[ "$SCW_SECRET_KEY" =~ ^[0-9a-f-]{36}$ ]] || F="$F<li>BYT6: Secret key från Scaleway</li>"
+      if [ -n "$F" ]; then
+        step "FEL i uppgifterna. Inget är sparat. Ta bort servern och skapa en ny."
+        printf '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:19px/1.5 system-ui;max-width:720px;margin:24px auto;padding:0 16px"><h1>Något stämmer inte</h1><p>De här raderna ser fel ut:</p><ul>%s</ul><p>Ta bort servern hos UpCloud och skapa en ny med rättade uppgifter.</p>' "$F" > /var/www/setup/index.html
+        printf ':80 {\n\troot * /var/www/setup\n\tfile_server\n}\n' > /etc/caddy/Caddyfile
+        systemctl restart caddy
+        exit 1
+      fi
       id nu >/dev/null 2>&1 || useradd --system --create-home --home-dir /home/nu --shell /usr/sbin/nologin nu
       chgrp nu /etc/nyckeluppgifter && chmod 750 /etc/nyckeluppgifter
       install -d -o nu -g nu -m 700 /home/nu/.ssh
