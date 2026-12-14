@@ -40,6 +40,15 @@ Alla priser är exkl. moms och hämtade via webbsökning. Leverantörernas egna 
 - **Reserv: Scaleway Transactional Email.** Franskt bolag (Iliadkoncernen). Enligt Scaleway lagras allt i Paris, och inget kopieras utanför EU. Inga underbiträden för mejlens innehåll. Ca 0,25 € per 1 000 mejl. Piloten kostar i praktiken nästan ingenting.
 - **SMS:** behövs inte i piloten. Senare: 46elks (svensk teleoperatör).
 
+## UpCloud DPA, läst 2026-12-14
+DPA:n ingår i Terms of Service (bilaga 3) och gäller automatiskt. Ägaren har sparat den som PDF.
+- **Underbiträden i Stockholm (SE-STO1): inga.** Datacentren inom EU/EES drivs direkt av UpCloud Oy.
+- Datan flyttas inte från det valda datacentret utan kundens uppdrag.
+- Personuppgiftsincident: UpCloud meddelar kunden utan onödigt dröjsmål.
+- När kontot avslutas raderas datan.
+- Byte av underbiträde meddelas 30 dagar i förväg, och kunden kan säga nej.
+- **Värt att veta:** UpCloud har helägda dotterbolag utanför EU, bland annat UpCloud USA Inc. De används bara om man väljer datacenter i de länderna. Vi använder bara SE-STO1, och Edge/CDN (Bunny, Slovenien) används inte.
+
 ## Att hålla koll på (läggs till 2026-12-14)
 - **Actalis gratisplan gäller ett år** (till december 2027). Certifikaten är 90 dagar och förnyas automatiskt via ACME. Innan appen går skarpt: välj Bronze (cirka 12,50 € i månaden) eller ett annat europeiskt alternativ.
 - **Scaleway API-nyckeln slutar gälla december 2027.** Förnya den i november 2027. Nyckeln har bara rätten TransactionalEmailEmailApiCreate i projektet Nyckeluppgifter.
