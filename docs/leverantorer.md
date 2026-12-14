@@ -21,7 +21,7 @@ Alla priser är exkl. moms och hämtade via webbsökning. Leverantörernas egna 
   - underbiträden är enligt UpCloud bara egna helägda bolag;
   - ungefär 5–15 € i månaden för en liten server.
   - **Väntar på skriftligt svar** om supportens åtkomst, var backuperna ligger och vem som äger bolaget.
-- **Det du underhåller själv:** ingenting dagligen. Servern uppdaterar sig själv, tar backup och gallrar. Det du gör är att läsa eventuella larmmejl och göra återställningstestet en gång i månaden.
+- **Det du underhåller själv:** ingenting dagligen. Servern uppdaterar sig själv, tar backup och gallrar. Det du gör är att vara med på återställningstestet en gång i månaden. Larm via mejl när något går fel finns inte än.
 
 ## E-post och SMS
 - **E-post: Scaleway Transactional Email.** Franskt bolag (Iliadkoncernen). Enligt Scaleway lagras allt i Paris, och inget kopieras utanför EU. Inga underbiträden för mejlens innehåll. Ca 0,25 € per 1 000 mejl. Piloten kostar i praktiken nästan ingenting.
