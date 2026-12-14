@@ -70,7 +70,7 @@ Avtalet gäller så länge Biträdet behandlar personuppgifter åt Kunden.
 ## Bilaga 2 – Underbiträden
 | Underbiträde | Land, säte | Vad | Var datan finns | Status |
 |---|---|---|---|---|
-| UpCloud Oy | Finland (Helsingfors). Ägare [bekräftas skriftligt] | Server, databas, backup | Stockholm. Diskarna krypteras (AES-256) | Väntar på svar om supportens åtkomst och var backuperna ligger |
+| UpCloud Oy (FO 2431560-5) | Finland (Helsingfors). Privatägt inom EU/EES | Server, databas, backup | Stockholm (se-sto1). Backuper i samma datacenter. Diskar krypterade (AES-256) | Skriftligt svar 2026-12-14: bara EU-anställda har åtkomst, åtkomsten loggas, inga externa underbiträden |
 | Scaleway SAS | Frankrike (Paris) | Skickar e-post (inloggningskoder, inbjudningar, aviseringar, beställningar till kundens egen låssmed) | Paris. Inga egna underbiträden för e-postinnehåll enligt Scaleway | Kontrollerat via Scaleways dokumentation |
 
 ## Bilaga 3 – Skyddsåtgärder

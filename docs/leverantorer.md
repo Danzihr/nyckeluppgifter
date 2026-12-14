@@ -20,7 +20,13 @@ Alla priser är exkl. moms och hämtade via webbsökning. Leverantörernas egna 
   - kryptering av diskarna (AES-256) utan extra kostnad, vald när servern skapas;
   - underbiträden är enligt UpCloud bara egna helägda bolag;
   - ungefär 5–15 € i månaden för en liten server.
-  - **Väntar på skriftligt svar** om supportens åtkomst, var backuperna ligger och vem som äger bolaget.
+  - **Skriftligt svar från UpCloud support 2026-12-14:**
+    - Krypteringen av lagrad data är fullt lanserad (inte beta) i Stockholm. Den använder AES-256 med nycklar som UpCloud sköter. Backuper, ögonblicksbilder och kopior av en krypterad disk krypteras också.
+    - Backuper av en server i Stockholm ligger i samma datacenter, alltså i Stockholm. (Om vi senare använder UpCloud hanterade databas ligger dess backuper i Helsingfors.)
+    - Datacentren i EU drivs helt från Europa. Bara anställda som finns i EU får full fjärråtkomst. Åtkomsten loggas så att loggen inte kan ändras (ISO 27001, CISPE).
+    - För servrar i EU används inga externa underbiträden.
+    - Bolaget är UpCloud Oy (FO-nummer 2431560-5), privatägt och registrerat i Helsingfors. Det ägs varken direkt eller indirekt av något bolag utanför EU/EES.
+    - Pris: planen Starter 1xCPU-2GB kostar 6 € i månaden exkl. moms. Den har 1 processor, 2 GB minne och 20 GB lagring, och krypteringen ingår gratis.
 - **Det du underhåller själv:** ingenting dagligen. Servern uppdaterar sig själv, tar backup och gallrar. Det du gör är att vara med på återställningstestet en gång i månaden. Larm via mejl när något går fel finns inte än.
 
 ## E-post och SMS

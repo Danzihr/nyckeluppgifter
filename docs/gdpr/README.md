@@ -22,7 +22,7 @@ Ordet **[Leverantören]** står för den som driver Nyckeluppgifter. Det är int
 1. **Låssmedens roll.** Låssmeden får namn på den som ska hämta och legitimerar personen. Är låssmeden en egen personuppgiftsansvarig (för sitt eget uppdrag och sin fakturering) eller ett biträde åt kunden? Utkasten behandlar låssmeden som **mottagare** tills detta är bedömt.
 2. **Kund som är privatperson.** Hur fördelas rollerna när kunden inte är en organisation?
 3. **[Leverantörens] egna uppgifter.** Kundkonton, låssmedskonton och säkerhetsloggen kan delvis vara [Leverantörens] egen behandling (för att skydda tjänsten). Det bör stå i en egen förteckning.
-4. **UpCloud.** Skriftligt svar om supportens åtkomst, backupens plats och ägare saknas. Deras biträdesavtal med lista över underbiträden (bilaga 1) ska läsas och sparas. GleSYS valdes bort 2026-12-14 eftersom deras diskar inte krypteras.
+4. **UpCloud.** Skriftligt svar kom 2026-12-14 (se leverantorer.md). Kvar att göra: läsa och spara deras biträdesavtal med lista över underbiträden (bilaga 1) ska läsas och sparas. GleSYS valdes bort 2026-12-14 eftersom deras diskar inte krypteras.
 5. **Scaleway sparar loggar** (mottagare, ämnesrad, tid) så länge domänen är aktiv. Se 3-gallring.md.
 
 ## Källor

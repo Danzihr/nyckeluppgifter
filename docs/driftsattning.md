@@ -3,7 +3,7 @@
 Bara testdata. Det tar ungefär en timme. Du skriver inga kommandon. Lösenord och nycklar skriver du bara på de ställen som står här, aldrig i chatten.
 
 **Kostnad:**
-- Server hos UpCloud i Stockholm: ungefär 5–15 € i månaden.
+- Server hos UpCloud i Stockholm: 6 € i månaden exkl. moms (planen Starter 1xCPU-2GB). Daglig extra backup hos UpCloud kostar lite till; priset visas när du väljer den.
 - E-post hos Scaleway: i praktiken nästan gratis.
 - Certifikat hos Actalis: gratis.
 - Domänen har du redan.
@@ -24,11 +24,12 @@ Bara testdata. Det tar ungefär en timme. Du skriver inga kommandon. Lösenord o
 1. Skapa ett konto på upcloud.com och slå på tvåfaktor.
 2. Välj **Deploy server** och gör de här valen:
    - **Location:** Stockholm (se-sto1).
-   - **Plan:** minsta med 2 GB minne.
+   - **Plan:** Starter 1xCPU-2GB.
    - **Operating system:** Ubuntu Server 24.04 (cloud-init).
    - **Storage:** slå på **Encryption at rest**. Viktigt: det går inte att slå på efteråt.
    - **Login method:** välj ett lösenord och spara det i din lösenordshanterare.
    - **Metadata service:** ska vara på.
+   - **Backup:** välj daglig backup (*Simple Backup*). Då finns en extra krypterad kopia av hela servern i Stockholm, utöver serverns egen backup.
 3. Öppna fältet **Initialization script / User data** och klistra in hela filen `deploy/cloud-config.yaml` från GitHub (knappen *Raw*, markera allt och kopiera).
 4. Ändra raderna under **DINA UPPGIFTER**:
    - `OWNER_EMAIL`: din e-post, utan +.
