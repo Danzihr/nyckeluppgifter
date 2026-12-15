@@ -8,7 +8,7 @@ cd "$R"
 if [ -f /var/lib/nyckeluppgifter/inbjudningar-saknas ]; then
   source /etc/nyckeluppgifter/owner.env; source /etc/nyckeluppgifter/install.conf
   sudo -u nu env OWNER_DATABASE_URL="$OWNER_DATABASE_URL" PILOT_OWNER_EMAIL="$OWNER_EMAIL" bash -c \
-    'set -a; source /etc/nyckeluppgifter/app.env; set +a; cd /opt/nyckeluppgifter/repo/server && /opt/node/bin/npx tsx scripts/pilot-seed.ts' || true
+    'export PATH=/opt/node/bin:$PATH; set -a; source /etc/nyckeluppgifter/app.env; set +a; cd /opt/nyckeluppgifter/repo/server && node --import tsx scripts/pilot-seed.ts' || true
 fi
 # Visa läget för HTTPS och e-post på installationssidan.
 "$R/deploy/status.sh" || true

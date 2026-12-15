@@ -91,7 +91,7 @@ curl -sf http://127.0.0.1:3000/api/health >/dev/null || { step "FEL: appen start
 
 step "Lägger in testdata"
 sudo -u nu env OWNER_DATABASE_URL="$OWNER_DATABASE_URL" PILOT_OWNER_EMAIL="$OWNER_EMAIL" bash -c \
-  'set -a; source /etc/nyckeluppgifter/app.env; set +a; cd /opt/nyckeluppgifter/repo/server && /opt/node/bin/npx tsx scripts/pilot-seed.ts' || {
+  'export PATH=/opt/node/bin:$PATH; set -a; source /etc/nyckeluppgifter/app.env; set +a; cd /opt/nyckeluppgifter/repo/server && node --import tsx scripts/pilot-seed.ts' || {
   # Försöks igen var femte minut av uppdateraren. Felet visas på den här sidan.
   [ -f /var/lib/nyckeluppgifter/inbjudningar-saknas ] || { echo "testdata kunde inte läggas in, försöker igen" > /var/lib/nyckeluppgifter/inbjudningar-saknas; chown nu:nu /var/lib/nyckeluppgifter/inbjudningar-saknas; }
   step "OBS: inbjudningarna gick inte iväg än. Servern försöker igen var 5:e minut."; }
