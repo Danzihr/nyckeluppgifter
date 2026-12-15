@@ -7,6 +7,7 @@ import { residentRoutes } from './routes/resident.js';
 import { adminRoutes, stockRoutes } from './routes/admin.js';
 import { locksmithRoutes } from './routes/locksmith.js';
 import { ownerRoutes } from './routes/owner.js';
+import { isGatePost } from './gate.js';
 
 export class Forbidden extends Error {}
 export class BadInput extends Error {}
@@ -34,7 +35,7 @@ export function buildApp() {
 
   // Skydd mot förfalskade anrop från andra webbplatser: alla ändringar måste ha vår egen rubrik.
   app.addHook('onRequest', async (req: FastifyRequest, reply: FastifyReply) => {
-    if (req.method !== 'GET' && req.method !== 'HEAD' && req.headers['x-nu'] !== '1') {
+    if (req.method !== 'GET' && req.method !== 'HEAD' && req.headers['x-nu'] !== '1' && !isGatePost(req)) {
       return reply.code(403).send({ error: 'Otillåtet anrop.' });
     }
   });

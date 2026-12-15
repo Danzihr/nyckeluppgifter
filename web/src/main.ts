@@ -47,7 +47,7 @@ async function api<T = any>(method: string, url: string, body?: unknown): Promis
   const seq = navSeq;
   const r = await fetch(url, { method, credentials: 'same-origin', headers: { 'x-nu': '1', ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const j = r.headers.get('content-type')?.includes('json') ? await r.json() : null;
-  if (r.status === 401 && !url.startsWith('/api/login') && !url.startsWith('/api/totp') && !url.startsWith('/api/invite')) { me = null; go('/logga-in'); throw new ApiError(401, 'Logga in.'); }
+  if (r.status === 401 && url !== '/api/me' && !url.startsWith('/api/login') && !url.startsWith('/api/totp') && !url.startsWith('/api/invite')) { me = null; go('/logga-in'); throw new ApiError(401, 'Logga in.'); }
   if (!r.ok) throw new ApiError(r.status, j?.error ?? 'Något gick fel. Försök igen.');
   if (method === 'GET' && seq !== navSeq) throw new Stale();
   return j as T;
