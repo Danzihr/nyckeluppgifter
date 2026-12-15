@@ -6,6 +6,7 @@ import { registerGate } from '../src/gate.js';
 const app = buildApp();
 registerGate(app, 'Testgrind2026');
 app.get('/', async () => 'appen');
+for (const u of ['/manifest.webmanifest', '/icon-192.png', '/icon-512-maskable.png']) app.get(u, async () => 'publik fil');
 afterAll(async () => { await app.close(); });
 const host = 'pilot.exempel.se';
 const post = (pw: string, headers: Record<string, string>) => app.inject({ method: 'POST', url: '/__gate', headers: { host, 'content-type': 'application/x-www-form-urlencoded', ...headers }, payload: `pw=${encodeURIComponent(pw)}` });
@@ -43,6 +44,10 @@ describe('Testlösenordet', () => {
   it('undantaget gäller bara lösenordsformuläret, inte appens andra anrop', async () => {
     const r = await app.inject({ method: 'POST', url: '/api/auth/login', headers: { host, 'sec-fetch-site': 'same-origin', 'content-type': 'application/json' }, payload: '{}' });
     expect(r.statusCode).toBe(403);
+  });
+  it('appens namn och ikoner hämtas utan lösenord (för hemskärmen), men inget annat', async () => {
+    for (const u of ['/manifest.webmanifest', '/icon-192.png', '/icon-512-maskable.png']) expect((await app.inject({ url: u, headers: { host } })).body).not.toContain('Testlösenord');
+    for (const u of ['/sw.js', '/assets/index.js', '/icon-../app.js', '/x/icon-192.png']) expect((await app.inject({ url: u, headers: { host } })).body).toContain('Testlösenord');
   });
   it('inbjudningslänkens del efter # följer med genom lösenordssidan', async () => {
     const js = (await app.inject({ url: '/gate.js', headers: { host } })).body;

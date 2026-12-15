@@ -179,7 +179,10 @@ function codeView(email: string) {
     <label class="f mt">Kod<input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
     <p class="err" id="err" role="alert"></p>
     <button class="btn primary" type="button" data-a="ok">Logga in</button>
-    <button class="btn link mt" type="button" data-a="again">Skicka en ny kod</button>`, { nav: false }, {
+    <button class="btn link mt" type="button" data-a="again">Skicka en ny kod</button>
+    <p class="mut mt">Styrelse och låssmed loggar in med lösenord.</p>
+    <button class="btn link" type="button" data-a="pw">Jag har lösenord</button>`, { nav: false }, {
+    pw: () => passwordView(email),
     ok: guard(async () => { await api('POST', '/api/login/code/verify', { email, code: val('#cd') }); await start(); }),
     again: guard(async () => { await api('POST', '/api/login/code/request', { email }); toast('En ny kod är skickad.'); }),
   });
@@ -646,7 +649,7 @@ async function ownerCustomerView(cid: string) {
     <div class="row2 mt"><label class="f">Märkning<input id="cd" maxlength="8"></label><label class="f">Plats<input id="cl" maxlength="60"></label></div>
     <label class="f">Låssystem<select id="cs">${s.systems.map((x: any) => h`<option value="${x.id}">${x.name}</option>`)}</select></label>
     <button class="btn" type="button" data-a="cyl">Lägg till cylinder</button>
-    <h2>Nycklar</h2><div class="list">${s.keys.map((k: any) => h`<div class="item"><span class="code">${k.designation}</span><span class="grow"><b>${k.name}</b>${k.cylinder_ids.length} cylindrar${k.resident_orderable ? ' · boende kan beställa' : ''}${k.apartment_unit ? ' · lgh ' + k.apartment_unit : ''}</span></div>`)}</div>
+    <h2>Nycklar</h2><div class="list">${s.keys.map((k: any) => h`<div class="item"><span class="code">${k.designation}</span><span class="grow"><b>${k.name}</b>${plural(k.cylinder_ids.length, "cylinder", "cylindrar")}${k.resident_orderable ? ' · boende kan beställa' : ''}${k.apartment_unit ? ' · lgh ' + k.apartment_unit : ''}</span></div>`)}</div>
     <div class="row2 mt"><label class="f">Märkning<input id="kd" maxlength="8"></label><label class="f">Namn<input id="kn" maxlength="60"></label></div>
     <label class="f">Låssystem<select id="ks">${s.systems.map((x: any) => h`<option value="${x.id}">${x.name}</option>`)}</select></label>
     <label class="f">Bara för lägenhet (valfritt)<input id="ka" maxlength="20"></label>

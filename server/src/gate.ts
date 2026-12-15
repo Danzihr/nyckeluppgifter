@@ -28,7 +28,8 @@ export function registerGate(app: FastifyInstance, gatePw: string) {
     const url = req.url.split('?')[0];
     if (url === '/gate.css') return reply.type('text/css').send(GATE_CSS);
     if (url === '/gate.js') return reply.type('text/javascript').send(GATE_JS);
-    if (url === '/__gate' || url === '/api/health') return;
+    // Appens namn och ikoner är inte hemliga. Telefoner hämtar dem ibland utan kakor när appen läggs på hemskärmen.
+    if (url === '/__gate' || url === '/api/health' || url === '/manifest.webmanifest' || /^\/icon-[\w-]+\.png$/.test(url)) return;
     const c = req.headers.cookie?.match(/(?:^|;\s*)nu_gate=([a-f0-9]{64})/)?.[1];
     if (c && safeEq(c, gateToken)) return;
     if (url.startsWith('/api/')) return reply.code(423).send({ error: 'Testlösenord krävs.' });
