@@ -7,5 +7,6 @@ Nyckelregister för mekaniska låssystem: boende, styrelse, låssmed och ägare.
 - `server/`: server (Node, Fastify) och databas (PostgreSQL med radskydd). Tester: `cd server && npm test`
 - `web/`: appen (TypeScript, Vite)
 - `docs/`: leverantörer, tester, backup, GDPR-utkast och skärmbilder
+- **`docs/OVERLAMNING.md`: allt en ny utvecklare eller AI-agent behöver veta. Läs den först.**
 
 Hemliga nycklar och lösenord ligger i miljövariabler på servern, aldrig här.
