@@ -7,6 +7,8 @@ import { residentRoutes } from './routes/resident.js';
 import { adminRoutes, stockRoutes } from './routes/admin.js';
 import { locksmithRoutes } from './routes/locksmith.js';
 import { ownerRoutes } from './routes/owner.js';
+import { schemaRoutes } from './routes/schema.js';
+import { demoRoutes, BACK } from './routes/demo.js';
 import { isGatePost } from './gate.js';
 
 export class Forbidden extends Error {}
@@ -50,7 +52,11 @@ export function buildApp() {
 
   app.setErrorHandler((err: any, _req, reply) => {
     if (process.env.NU_DEBUG && err instanceof ZodError) console.error('ZOD', JSON.stringify(err.issues));
-    if (err instanceof ZodError) return reply.code(400).send({ error: 'Uppgifterna är inte rätt ifyllda.' });
+    if (err instanceof ZodError) {
+      // Våra egna svenska förklaringar visas; zods engelska standardtexter aldrig.
+      const own = err.issues.map(i => i.message).find(m => /^(Skriv|Bara|Märkningen|Systemnumret)/.test(m));
+      return reply.code(400).send({ error: own ?? 'Uppgifterna är inte rätt ifyllda.' });
+    }
     if (err instanceof Forbidden) return reply.code(403).send({ error: 'Det här får du inte göra.' });
     if (err instanceof BadInput) return reply.code(400).send({ error: err.message });
     if (err.statusCode && err.statusCode < 500) return reply.code(err.statusCode).send({ error: err.message });
@@ -75,7 +81,7 @@ export function buildApp() {
         `select m.customer_id, c.name customer_name, c.type, m.role, m.unit, (c.locksmith_id is null) as own_locksmith
            from memberships m join customers c on c.id = m.customer_id where m.user_id = $1 order by c.name`, [uid])).rows;
       const ls = u.locksmith_id ? (await c.query('select id, name from locksmiths where id = $1', [u.locksmith_id])).rows[0] : null;
-      return { id: u.id, name: u.name, email: u.email, owner: u.is_owner, locksmith: ls, memberships: m };
+      return { id: u.id, name: u.name, email: u.email, owner: u.is_owner, locksmith: ls, memberships: m, demo: !!req.cookies[BACK] && !u.is_owner };
     });
   });
   residentRoutes(app);
@@ -83,5 +89,7 @@ export function buildApp() {
   stockRoutes(app);
   locksmithRoutes(app);
   ownerRoutes(app);
+  schemaRoutes(app);
+  demoRoutes(app);
   return app;
 }

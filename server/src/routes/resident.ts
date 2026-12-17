@@ -6,6 +6,25 @@ import { Uuid, NamePart, mustBeMember, adminEmails } from '../common.js';
 import { seclog } from '../seclog.js';
 import { newsMail } from '../mail.js';
 
+class TooMany extends Error { statusCode = 429; constructor() { super('Du har försökt många gånger. Vänta en stund och försök igen.'); } }
+
+// Högst 20 försök per kvart och person, så att ingen kan prova sig fram till alla märkningar.
+const tries = new Map<string, number[]>();
+function lookupAllowed(uid: string) {
+  const now = Date.now(), recent = (tries.get(uid) ?? []).filter(t => now - t < 15 * 60_000);
+  if (recent.length >= 20) { tries.set(uid, recent); return false; }
+  recent.push(now); tries.set(uid, recent); return true;
+}
+export const resetLookupLimit = () => tries.clear();
+const norm = (s: string) => s.toUpperCase().replace(/[\s.\-]/g, '');
+/** Det som står på nyckeln, delat i ord. "A 12", "A-12" och "a12" blir samma sak. Även hela texten ihop provas. */
+export function markingTokens(s: string): string[] {
+  const words = s.toUpperCase().split(/[\s,./]+/).map(norm).filter(Boolean);
+  const all = norm(s.replace(/[,/]/g, ''));
+  const pairs = words.slice(1).map((w, i) => words[i] + w);
+  return [...new Set([...words, ...pairs, all])].filter(t => t && t.length <= 10);
+}
+
 export function residentRoutes(app: FastifyInstance) {
   // Mina nycklar: bara de som står på mig.
   app.get('/api/c/:cid/my/keys', async req => {
@@ -21,19 +40,34 @@ export function residentRoutes(app: FastifyInstance) {
     });
   });
 
-  // Nycklar jag får beställa, med det pris styrelsen har valt.
+  // Priset som styrelsen har valt för boende. Själva nycklarna listas inte: den boende läser av märkningen på sin nyckel.
   app.get('/api/c/:cid/orderable', async req => {
     const uid = await requireUser(req);
     const { cid } = z.object({ cid: Uuid }).parse(req.params);
     return asUser(uid, async c => {
       await mustBeMember(c, cid);
+      return { price: (await c.query(`select app.resident_price($1, 'nyckel') p`, [cid])).rows[0].p };
+    });
+  });
+
+  // Läs av nyckeln: den boende skriver märkningen som står på nyckeln. Servern letar bara bland nycklar
+  // som den boende får beställa (databasen filtrerar också). Det som skrevs sparas och loggas aldrig.
+  app.post('/api/c/:cid/key-lookup', async req => {
+    const uid = await requireUser(req);
+    const { cid } = z.object({ cid: Uuid }).parse(req.params);
+    const b = z.object({ marking: z.string().max(40) }).parse(req.body);
+    if (!lookupAllowed(uid)) throw new TooMany();
+    const tokens = markingTokens(b.marking);
+    if (!tokens.length) throw new BadInput('Skriv bokstäverna och siffrorna som står på nyckeln.');
+    return asUser(uid, async c => {
+      const role = await mustBeMember(c, cid);
+      const unit = (await c.query('select app.my_unit($1) u', [cid])).rows[0].u;
       const keys = (await c.query(
-        `select k.id, k.designation, coalesce(k.plain_name, k.name) as name from keys k
-          where k.customer_id = $1 and k.resident_orderable
-            and (k.apartment_unit is null or k.apartment_unit = app.my_unit($1))
-          order by k.apartment_unit nulls last, k.designation`, [cid])).rows;
-      const price = (await c.query(`select app.resident_price($1, 'nyckel') p`, [cid])).rows[0].p;
-      return { keys, price };
+        `select k.id, k.designation, coalesce(k.plain_name, k.name) as name, k.resident_orderable, k.apartment_unit from keys k where k.customer_id = $1`, [cid])).rows
+        .filter(k => role === 'admin' || (k.resident_orderable && (!k.apartment_unit || k.apartment_unit === unit)));
+      const hit = keys.find(k => tokens.includes(norm(k.designation)));
+      if (!hit) return { found: false };
+      return { found: true, key: { id: hit.id, designation: hit.designation, name: hit.name } };
     });
   });
 

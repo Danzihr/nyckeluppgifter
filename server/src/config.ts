@@ -17,4 +17,6 @@ export const config = {
     return m;
   },
   pilotGatePassword: () => process.env.PILOT_GATE_PASSWORD ?? '',
+  // Demoläget finns bara på testservern (den med testlösenord framför), eller om DEMO_MODE=1. DEMO_MODE=0 stänger av.
+  demoMode: () => process.env.DEMO_MODE === '1' || (!!process.env.PILOT_GATE_PASSWORD && process.env.DEMO_MODE !== '0'),
 };

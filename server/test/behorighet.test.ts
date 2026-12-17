@@ -3,6 +3,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { seed, call, login, loginAll, sqlAs, SIG, app, owner, PW, type Who } from './helpers.js';
 import { devOutbox } from '../src/mail.js';
 import { closeDb } from '../src/db.js';
+import { resetLookupLimit } from '../src/routes/resident.js';
 import { totpAt, checkTotp } from '../src/totp.js';
 
 let S: Awaited<ReturnType<typeof seed>>;
@@ -103,8 +104,7 @@ describe('Boende ser bara sitt eget', () => {
   });
   it('kan bara beställa nycklar man får beställa', async () => {
     const r = await call('GET', `/api/c/${S.A}/orderable`, u.r1);
-    const d = r.json.keys.map((k: any) => k.designation).sort();
-    expect(d).toEqual(['H', 'L11']);
+    expect(Object.keys(r.json)).toEqual(['price']); // ingen lista över nycklar
     expect((await residentOrder(u.r1, S.A, S.k.L1102)).status).toBe(400); // grannens lägenhet
     expect((await residentOrder(u.r1, S.A, S.k.FS)).status).toBe(400);    // fastighetsskötarens nyckel
     expect((await residentOrder(u.r1, S.A, S.k.BK)).status).toBe(400);    // annan kunds nyckel
@@ -194,7 +194,8 @@ describe('Hela flödet: boende → styrelsen → låssmeden', () => {
     expect(r.json.find((x: any) => x.id === oid)).toBeUndefined();
     expect(await sqlAs(u.ls1.id, 'select * from receipts')).toEqual([]);
     expect(await sqlAs(u.ls1.id, 'select * from key_copies')).toEqual([]);
-    expect(await sqlAs(u.ls1.id, 'select * from keys')).toEqual([]);
+    // Låsschemat (nycklarnas märkning och namn) ser låssmeden för att kunna uppdatera det, men bara hos egna kunder.
+    expect((await sqlAs(u.ls1.id, 'select distinct customer_id from keys')).map((x: any) => x.customer_id)).toEqual([S.A]);
     expect(await sqlAs(u.ls1.id, 'select * from lost_reports')).toEqual([]);
   });
   it('nyckeln är registrerad på den boende, och kvittensen syns för styrelsen', async () => {
@@ -325,13 +326,13 @@ describe('Ägaren', () => {
     const a = await call('POST', `/api/owner/customers/${c.json.id}/admins`, u.owner, { name: 'Test Testsson', email: 'test@testgarden.example' });
     expect(a.status).toBe(200);
     expect(devOutbox[0].text).toMatch(/inbjudan\//);
-    const s = await call('POST', `/api/owner/customers/${c.json.id}/systems`, u.owner, { name: 'Huvudsystem', system_number: 'DEMO-1' });
-    const cy = await call('POST', `/api/owner/customers/${c.json.id}/cylinders`, u.owner, { system_id: s.json.id, designation: 'E1', location: 'Entré' });
-    const k = await call('POST', `/api/owner/customers/${c.json.id}/keys`, u.owner, { system_id: s.json.id, designation: 'H', name: 'Portnyckel', cylinder_ids: [cy.json.id], resident_orderable: true });
+    const s = await call('POST', `/api/c/${c.json.id}/schema/systems`, u.owner, { name: 'Huvudsystem', system_number: 'DEMO-1' });
+    const cy = await call('POST', `/api/c/${c.json.id}/schema/cylinders`, u.owner, { system_id: s.json.id, designation: 'E1', location: 'Entré' });
+    const k = await call('POST', `/api/c/${c.json.id}/schema/keys`, u.owner, { system_id: s.json.id, designation: 'H', name: 'Portnyckel', cylinder_ids: [cy.json.id], resident_orderable: true });
     expect(k.status).toBe(200);
   });
   it('koder går inte att skriva in i låsschemat', async () => {
-    const r = await call('POST', `/api/owner/customers/${S.A}/cylinders`, u.owner, { system_id: (await sqlAs(u.owner.id, 'select id from lock_systems where customer_id = $1', [S.A]))[0].id, designation: 'X1', location: 'Kod 3 4 5 6 7 12345' });
+    const r = await call('POST', `/api/c/${S.A}/schema/cylinders`, u.owner, { system_id: (await sqlAs(u.owner.id, 'select id from lock_systems where customer_id = $1', [S.A]))[0].id, designation: 'X1', location: 'Kod 3 4 5 6 7 12345' });
     expect(r.status).toBe(400);
     const c = owner(); await c.connect();
     await expect(c.query(`update keys set name = 'Nyckel 123456' where id = $1`, [S.k.H])).rejects.toThrow();
@@ -353,6 +354,105 @@ describe('Ägaren', () => {
     await expect(sqlAs(u.owner.id, 'select password_hash from users')).rejects.toThrow();
     await expect(sqlAs(u.owner.id, 'select totp_secret_enc from users')).rejects.toThrow();
     await expect(sqlAs(u.owner.id, 'select * from sessions')).rejects.toThrow();
+  });
+});
+
+describe('Läs av nyckeln', () => {
+  const look = (w: Who, cid: string, marking: string) => call('POST', `/api/c/${cid}/key-lookup`, w, { marking });
+  it('hittar nycklar som den boende får beställa, hur märkningen än skrivs', async () => {
+    for (const m of ['H', 'h', ' H ', 'DEMO-4471 H', 'H 3'])
+      expect((await look(u.r1, S.A, m)).json.key?.id, m).toBe(S.k.H);
+    for (const m of ['L11', 'l 11', 'L-11'])
+      expect((await look(u.r1, S.A, m)).json.key?.id, m).toBe(S.k.L1101);
+  });
+  it('hittar inte grannens lägenhetsnyckel, fastighetsskötarens nyckel eller en annan kunds', async () => {
+    expect((await look(u.r1, S.A, 'L12')).json).toEqual({ found: false });
+    expect((await look(u.r1, S.A, 'FS')).json).toEqual({ found: false });
+    expect((await look(u.r1, S.B, 'H')).status).toBe(403);
+    expect((await look(u.ls1, S.A, 'H')).status).toBe(403);
+  });
+  it('det som skrevs sparas och loggas aldrig', async () => {
+    await look(u.r1, S.A, 'QX7Z');
+    const c = owner(); await c.connect();
+    const dump = (await c.query(`select string_agg(t::text, ' ') s from (
+      select detail::text t from security_log union all select target::text from security_log
+      union all select key_designation from order_items union all select designation from keys) x`)).rows[0].s ?? '';
+    await c.end();
+    expect(dump).not.toMatch(/QX7Z/);
+  });
+  it('för många försök stoppas en stund', async () => {
+    let last = 0;
+    for (let i = 0; i < 22; i++) last = (await look(u.r2, S.A, 'ZZ' + i)).status;
+    expect(last).toBe(429);
+    resetLookupLimit();
+  });
+});
+
+describe('Låsschemat', () => {
+  const sysA = async () => (await sqlAs(u.owner.id, 'select id from lock_systems where customer_id = $1', [S.A]))[0].id;
+  const sysC = async () => (await sqlAs(u.owner.id, 'select id from lock_systems where customer_id = $1', [S.C]))[0].id;
+  it('låssmeden lägger in dörrar och nycklar hos sin egen kund', async () => {
+    const sid = await sysA();
+    const cy = await call('POST', `/api/c/${S.A}/schema/cylinders`, u.ls1, { system_id: sid, designation: 'G1', location: 'Garage' });
+    expect(cy.status).toBe(200);
+    const k = await call('POST', `/api/c/${S.A}/schema/keys`, u.ls1, { system_id: sid, designation: 'G', name: 'Garagenyckel', cylinder_ids: [cy.json.id] });
+    expect(k.status).toBe(200);
+    const s = await call('GET', `/api/c/${S.A}/schema`, u.ls1);
+    expect(s.json.keys.find((x: any) => x.designation === 'G').cylinder_ids).toEqual([cy.json.id]);
+    expect(JSON.stringify(s.json)).not.toMatch(/Erik|Maria|holder/);
+  });
+  it('låssmeden ser fortfarande inte vem som har vilken nyckel', async () => {
+    expect(await sqlAs(u.ls1.id, 'select * from key_copies')).toEqual([]);
+    expect((await call('GET', `/api/c/${S.A}/register`, u.ls1)).status).toBe(403);
+  });
+  it('en annan låssmed, styrelsen med ansluten låssmed och boende får inte ändra schemat', async () => {
+    const sid = await sysA();
+    for (const w of [u.ls2, u.aA, u.r1, u.bA]) {
+      expect((await call('GET', `/api/c/${S.A}/schema`, w)).status).toBe(403);
+      expect((await call('POST', `/api/c/${S.A}/schema/cylinders`, w, { system_id: sid, designation: 'X9', location: 'Fusk' })).status).toBe(403);
+    }
+    await expect(sqlAs(u.ls2.id, `insert into cylinders (customer_id, system_id, designation, location) values ($1,$2,'X8','Fusk')`, [S.A, sid])).rejects.toThrow();
+  });
+  it('kunden utan ansluten låssmed sköter sitt schema själv', async () => {
+    const r = await call('POST', `/api/c/${S.C}/schema/cylinders`, u.cA, { system_id: await sysC(), designation: 'K1', location: 'Källare' });
+    expect(r.status).toBe(200);
+  });
+  it('låssmeden kan inte ta bort ett låssystem', async () => {
+    await sqlAs(u.ls1.id, 'delete from lock_systems where customer_id = $1', [S.A]);
+    expect((await sqlAs(u.owner.id, 'select id from lock_systems where customer_id = $1', [S.A])).length).toBe(1);
+  });
+  it('en nyckel som är i bruk kan inte tas bort, en oanvänd kan', async () => {
+    expect((await call('DELETE', `/api/c/${S.A}/schema/keys/${S.k.H}`, u.ls1)).status).toBe(400);
+    const sid = await sysA();
+    const k = await call('POST', `/api/c/${S.A}/schema/keys`, u.ls1, { system_id: sid, designation: 'TMP', name: 'Felskriven' });
+    expect((await call('DELETE', `/api/c/${S.A}/schema/keys/${k.json.id}`, u.ls1)).status).toBe(200);
+  });
+  it('en nyckel kan inte kopplas till en annan kunds dörr', async () => {
+    const otherCyl = (await sqlAs(u.owner.id, 'select id from cylinders where customer_id = $1', [S.C]))[0].id;
+    const r = await call('PATCH', `/api/c/${S.A}/schema/keys/${S.k.FS}`, u.ls1, { name: 'Fastighetsskötare', cylinder_ids: [otherCyl] });
+    expect(r.status).toBe(400);
+    const c = owner(); await c.connect();
+    await expect(c.query('insert into key_cylinders (key_id, cylinder_id, customer_id) values ($1,$2,$3)', [S.k.FS, otherCyl, S.A])).rejects.toThrow();
+    await c.end();
+  });
+  it('klistra in: dörrar och nycklar sparas tillsammans, koder stoppas och då sparas ingenting', async () => {
+    const sid = await sysA();
+    const ok = await call('POST', `/api/c/${S.A}/schema/import`, u.ls1, { system_id: sid,
+      doors: [{ designation: 'P1', location: 'Port gården' }, { designation: 'P2', location: 'Cykelrum' }],
+      keys: [{ designation: 'CY', name: 'Cykelrum', doors: ['P2'] }, { designation: 'H', name: 'Portnyckel', doors: ['E4', 'P1'] }] });
+    expect(ok.status).toBe(200);
+    expect(ok.json).toMatchObject({ new_doors: 2, new_keys: 1 });
+    const bad = await call('POST', `/api/c/${S.A}/schema/import`, u.ls1, { system_id: sid,
+      doors: [{ designation: 'P3', location: 'Vind' }], keys: [{ designation: 'V', name: 'Vind 482913', doors: ['P3'] }] });
+    expect(bad.status).toBe(400);
+    expect(bad.json.error).toMatch(/koder/);
+    expect(await sqlAs(u.owner.id, `select id from cylinders where designation = 'P3'`)).toEqual([]);
+    const bad2 = await call('POST', `/api/c/${S.A}/schema/import`, u.ls1, { system_id: sid, doors: [], keys: [{ designation: 'W', name: 'Ok', doors: ['FINNSEJ'] }] });
+    expect(bad2.status).toBe(400);
+  });
+  it('ändringar i schemat loggas', async () => {
+    const l = await sqlAs(u.owner.id, `select count(*)::int n from security_log where event = 'schema_changed' and actor_user_id = $1`, [u.ls1.id]);
+    expect(l[0].n).toBeGreaterThan(3);
   });
 });
 

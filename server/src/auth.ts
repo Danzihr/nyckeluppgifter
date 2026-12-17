@@ -180,7 +180,11 @@ export function authRoutes(app: FastifyInstance) {
       const r = await c.query('delete from sessions where token_hash = $1 returning user_id', [sha256(t)]);
       if (r.rows[0]) await seclog(c, r.rows[0].user_id, 'logout');
     });
+    // Loggar man ut i demoläget loggas även ägarens undanlagda inloggning ut.
+    const back = req.cookies.nu_owner_back;
+    if (back) await asAuth(c => c.query('delete from sessions where token_hash = $1', [sha256(back)]));
     reply.clearCookie(COOKIE, { path: '/' });
+    reply.clearCookie('nu_owner_back', { path: '/' });
     return { ok: true };
   });
 }

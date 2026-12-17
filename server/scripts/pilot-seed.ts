@@ -102,6 +102,9 @@ await order(A, r.eva, 'Eva Ekström', '1102', 'godkand', 'Eva Ekström', [[k.T, 
 await order(C, r.per, 'Per Dahl', '1001', 'vantar', 'Per Dahl', [[k.CH, 1]]);
 await c.query(`insert into locksmith_prices (locksmith_id, item, price_kr) values ($1,'nyckel',450),($1,'lasbyte_cylinder',1200)`, [L]);
 await c.query(`insert into security_log (event, detail) values ('account_created', '{"pilotdata": true}')`);
+// Allt utom ägaren är påhittat och får användas i demoläget.
+await c.query('update users set is_demo = true where id = any($1)', [[ids.ls, ids.admin, ids.boende, ...Object.values(r)]]);
+await c.query('update customers set is_demo = true where id = any($1)', [[A, C]]);
 await c.query('commit');
 await c.end();
 
